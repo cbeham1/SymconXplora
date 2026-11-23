@@ -191,8 +191,8 @@
     var esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     if (!map) {
       map = L.map('xmap', { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.5 }).setView([d.watches[0].lat, d.watches[0].lng], 15);
-      // Street map with buildings (the gray canvas maps show no houses); in the dark design darkened by a CSS filter
-      layers.base = L.tileLayer(esri + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, className: dark ? 'xdark' : '', attribution: 'Esri, HERE, Garmin, © OpenStreetMap' });
+      // OpenStreetMap: shows houses everywhere (the Esri street map has no buildings in Austria); in the dark design darkened by a CSS filter
+      layers.base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: dark ? 'xdark' : '', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' });
       layers.ref = L.layerGroup();
       layers.img = L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
       layers.lbl = L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
