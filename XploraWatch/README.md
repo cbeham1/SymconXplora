@@ -52,7 +52,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | ----------------------------- | ----------------------------------------------------------------------------- |
 | Watch ID                      | ID of the watch in the Xplora cloud (set by the configurator)                 |
 | Update interval               | Seconds between two requests (minimum 60, default 300)                         |
-| Request a new location …      | Minutes after which the watch is asked for a new location; 0 = never (default) |
+| Request a new location after  | Minutes after which the watch is asked for a new location; 0 = never (default) |
 | Use the location of Symcon    | Uses the location of the Location Control as home (default on)                |
 | Own home location             | Used if the location of Symcon is not used                                     |
 | Address + "Find"              | Looks up the address (OpenStreetMap Nominatim) and fills in the coordinates (7 decimals) of the location field above; then apply the changes. Also available for the second place |

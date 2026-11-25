@@ -3,7 +3,8 @@
         {
             "type": "ValidationTextBox",
             "name": "WardID",
-            "caption": "Watch ID (set by the configurator)"
+            "caption": "Watch ID (set by the configurator)",
+            "width": "400px"
         },
         {
             "type": "NumberSpinner",
@@ -15,9 +16,10 @@
         {
             "type": "NumberSpinner",
             "name": "LocateRequestAge",
-            "caption": "Request a new location when the last one is older than (0 = never)",
+            "caption": "Request a new location after (0 = never)",
             "suffix": "minutes",
-            "minimum": 0
+            "minimum": 0,
+            "width": "400px"
         },
         {
             "type": "ExpansionPanel",
@@ -25,7 +27,7 @@
             "items": [
                 {
                     "type": "Label",
-                    "caption": "Optional: with a home location the variables \"At home\" and \"Distance to home\" are created."
+                    "caption": "Optional: with a home location the variables \"At home\" and \"Distance to home\" are created. The own location is only used if the location of Symcon is not used."
                 },
                 {
                     "type": "CheckBox",
@@ -35,7 +37,8 @@
                 {
                     "type": "SelectLocation",
                     "name": "HomeLocation",
-                    "caption": "Own home location (if the location of Symcon is not used)"
+                    "caption": "Own home location",
+                    "width": "400px"
                 },
                 {
                     "type": "RowLayout",
@@ -73,12 +76,14 @@
                 {
                     "type": "ValidationTextBox",
                     "name": "Place2Name",
-                    "caption": "Name (e.g. School, Work, Second home)"
+                    "caption": "Name (e.g. School, Work, Second home)",
+                    "width": "400px"
                 },
                 {
                     "type": "SelectLocation",
                     "name": "Place2Location",
-                    "caption": "Location of the second place"
+                    "caption": "Location of the second place",
+                    "width": "400px"
                 },
                 {
                     "type": "RowLayout",
@@ -152,13 +157,19 @@
                     "caption": "Light",
                     "value": 2
                 }
-            ]
+            ],
+            "width": "400px"
+        },
+        {
+            "type": "Label",
+            "caption": "Color of this watch in the overview tile of the cloud instance (transparent = automatic):"
         },
         {
             "type": "SelectColor",
             "name": "OverviewColor",
-            "caption": "Marker color in the overview tile of the cloud instance (transparent = automatic)",
-            "allowTransparent": true
+            "caption": "Marker color in the overview tile",
+            "allowTransparent": true,
+            "width": "400px"
         },
         {
             "type": "CheckBox",

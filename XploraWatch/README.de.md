@@ -56,7 +56,7 @@ Tipp: Die Instanz „Xplora `<Name>`“ nennen, z. B. „Xplora Lena“ – Kach
 | --- | --- |
 | Uhren-ID | ID der Uhr in der Xplora-Cloud (setzt der Konfigurator) |
 | Abfrageintervall | Sekunden zwischen zwei Abfragen (mindestens 60, Standard 300) |
-| Neue Ortung anfordern, wenn … | Minuten, nach denen die Uhr um eine neue Ortung gebeten wird; 0 = nie (Standard) |
+| Neue Ortung anfordern nach | Minuten, nach denen die Uhr um eine neue Ortung gebeten wird; 0 = nie (Standard) |
 | Standort von Symcon übernehmen | nutzt den Standort des Location Control als Zuhause (Standard an) |
 | Eigener Standort Zuhause | wenn der Standort von Symcon nicht übernommen wird |
 | Adresse + „Finden“ | sucht die Adresse (OpenStreetMap Nominatim) und trägt die Koordinaten (7 Nachkommastellen) in das Standortfeld darüber ein; danach „Änderungen übernehmen“. Gibt es beim zweiten Ort ebenso |
