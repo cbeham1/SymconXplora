@@ -132,3 +132,9 @@ Example: `XPLW_RequestLocation(12345);`
 Imports location history points, e.g. from an earlier script. `$Points` is a JSON list of `[timestamp, latitude, longitude, accuracy, type]` (accuracy and type optional). Points are merged with the stored history, duplicates (same timestamp) are kept once, points older than the configured history days are dropped. Returns the number of stored points, -1 for invalid JSON.
 
 Example: `XPLW_ImportHistory(12345, '[[1763370000, 48.1, 13.5, 20, "GPS"]]');`
+
+`string XPLW_GetAnnouncement(int $InstanceID, string $Context);` (from 1.31)
+Announcement interface v1 for announcement modules (e.g. "Info Announcements"). Returns JSON
+`{"version":1,"source":"Emil","items":[{"topic":"location","text":"Emil is at home.","severity":0,"reason":""}]}`:
+location (info; with its age if older than 1 h) and battery below 20 % while not charging (1 = notice, below 10 % 2 = alert).
+`$Context` (morning, noon, evening, now) is not evaluated. Whether the location is announced is decided by the announcement module.

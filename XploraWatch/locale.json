@@ -2,6 +2,12 @@
     "translations": {
         "de": {
             "Battery": "Akku",
+            "at %s": "bei %s",
+            "on the way": "unterwegs",
+            "located %s ago": "Ortung vor %s",
+            "%s is %s.": "%s ist %s.",
+            "Battery %s": "Akku %s",
+            "Watch %s: battery %d %%, please charge.": "Uhr %s: Akku %d %%, bitte laden.",
             "Charging": "Lädt",
             "At home": "Zu Hause",
             "Distance to home": "Abstand zu Hause",

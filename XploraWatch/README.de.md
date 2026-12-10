@@ -151,3 +151,9 @@ gespeicherten Verlauf zusammengeführt, doppelte Zeitstempel nur einmal übernom
 verworfen. Rückgabe: Anzahl gespeicherter Punkte, -1 bei ungültigem JSON.
 
 Beispiel: `XPLW_ImportHistory(12345, '[[1763370000, 48.1, 13.5, 20, "GPS"]]');`
+
+`string XPLW_GetAnnouncement(int $InstanzID, string $Context);` (ab 1.31)
+Durchsage-Schnittstelle v1 für Durchsage-Module (z. B. „Infodurchsagen“). Liefert JSON
+`{"version":1,"source":"Emil","items":[{"topic":"location","text":"Emil ist zu Hause.","severity":0,"reason":""}]}`:
+Aufenthaltsort (Info; bei Ortung älter als 1 h mit Alter) und Akku unter 20 % ohne Laden (1 = Hinweis, unter 10 % 2 = auffällig).
+`$Context` (morning, noon, evening, now) wird nicht ausgewertet. Ob der Ort angesagt wird, entscheidet das Durchsage-Modul.

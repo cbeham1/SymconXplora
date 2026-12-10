@@ -337,6 +337,43 @@ class XploraWatch extends IPSModule
         return true;
     }
 
+    /**
+     * Announcement interface v1 (for announcement modules such as "Info Announcements").
+     * Location of the watch (info: at home, at the second place or on the way with address, age if older than 1 h)
+     * and low battery when not charging (notice below 20 %, alert below 10 %). $Context (morning, noon, evening, now) is not used.
+     * Returns JSON {"version":1,"source","items":[{"topic","text","severity","reason"}]}.
+     */
+    public function GetAnnouncement(string $Context): string
+    {
+        $name = $this->GetWatchName();
+        $items = [];
+        $value = function (string $ident)
+        {
+            $id = @$this->GetIDForIdent($ident);
+            return $id ? GetValue($id) : null;
+        };
+        $time = (int) $value('LocateTime');
+        if ($time > 0) {
+            if ($value('AtHome') === true) {
+                $where = $this->Translate('at home');
+            } elseif ($value('AtPlace2') === true) {
+                $where = sprintf($this->Translate('at %s'), $this->GetPlace2Name());
+            } else {
+                $address = trim((string) $value('Address'));
+                $where = $this->Translate('on the way') . ($address !== '' ? ', ' . $address : '');
+            }
+            $age = time() - $time >= 3600 ? ' (' . sprintf($this->Translate('located %s ago'), $this->Age($time)) . ')' : '';
+            $items[] = ['topic' => 'location', 'text' => sprintf($this->Translate('%s is %s.'), $name, $where . $age), 'severity' => 0, 'reason' => ''];
+        }
+        $battery = $value('Battery');
+        if ($battery !== null && $time > 0 && (int) $battery < 20 && $value('Charging') !== true) {
+            $alert = (int) $battery < 10;
+            $items[] = ['topic' => 'battery', 'severity' => $alert ? 2 : 1, 'reason' => $alert ? sprintf($this->Translate('Battery %s'), $name) : '',
+                'text'          => sprintf($this->Translate('Watch %s: battery %d %%, please charge.'), $name, (int) $battery)];
+        }
+        return (string) json_encode(['version' => 1, 'source' => $name, 'items' => $items], JSON_UNESCAPED_UNICODE);
+    }
+
     /** Asks the watch to determine its location now. Costs some battery of the watch. */
     public function RequestLocation(): bool
     {
