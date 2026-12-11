@@ -137,6 +137,12 @@ der Uhren – ohne zusätzliche Anfragen an Xplora.
 Details je Modul: [Xplora Cloud](XploraCloud/README.de.md), [Xplora Configurator](XploraConfigurator/README.de.md),
 [Xplora Watch](XploraWatch/README.de.md).
 
+## Spenden
+
+Falls dir das Modul gefällt und du dich bedanken möchtest, freue ich mich über eine kleine Spende – völlig freiwillig, ohne Anspruch auf Gegenleistung oder Support.
+
+[☕ Spenden via PayPal](https://www.paypal.com/donate/?business=cbeham%40engineeringplatform.at&currency_code=EUR)
+
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE).
+Kostenlos für die private, nicht kommerzielle Nutzung: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (Namensnennung, nicht kommerziell, Weitergabe unter gleichen Bedingungen). Gewerbliche Nutzung nur nach Absprache. Bereits veröffentlichte ältere Versionen bleiben unter der MIT-Lizenz.
