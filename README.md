@@ -23,7 +23,7 @@ Xplora may change the API at any time.
 
 ## Requirements
 
-* IP-Symcon 7.0 or newer
+* Symcon 7.1 or newer
 * Xplora parent account (e-mail address or phone number + password of the parent app) with at least one watch
 * Internet access to `api.prod.myxplora.com`
 

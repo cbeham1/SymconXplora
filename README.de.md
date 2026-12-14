@@ -23,7 +23,7 @@ Open-Source-Projekte [pyxplora_api](https://github.com/Ludy87/pyxplora_api) und
 
 ## Voraussetzungen
 
-* IP-Symcon 7.0 oder neuer
+* Symcon 7.1 oder neuer
 * Xplora-Elternkonto (E-Mail-Adresse oder Telefonnummer + Passwort der Eltern-App) mit mindestens einer Uhr
 * Internetzugang zu `api.prod.myxplora.com`
 

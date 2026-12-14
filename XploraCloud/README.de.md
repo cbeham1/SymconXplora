@@ -24,7 +24,7 @@ Hält die Anmeldung an einem Xplora-Elternkonto und leitet die Anfragen der Inst
 
 ### 2. Voraussetzungen
 
-- IP-Symcon 7.0 oder neuer
+- Symcon 7.1 oder neuer
 - Xplora-Elternkonto mit mindestens einer Uhr
 - Internetzugang zu `api.prod.myxplora.com`
 

@@ -21,7 +21,7 @@ Lists the watches of the Xplora account of the connected Xplora Cloud instance a
 
 ### 2. Requirements
 
-- IP-Symcon 7.0 or newer
+- Symcon 7.1 or newer
 - An active "Xplora Cloud" instance
 
 ### 3. Installation

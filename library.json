@@ -4,9 +4,9 @@
     "name": "Xplora",
     "url": "https://github.com/cbeham1/SymconXplora",
     "compatibility": {
-        "version": "7.0"
+        "version": "7.1"
     },
-    "version": "1.33",
-    "build": 41,
+    "version": "1.34",
+    "build": 42,
     "date": 0
 }

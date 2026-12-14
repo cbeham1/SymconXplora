@@ -22,7 +22,7 @@ Holds the login to an Xplora parent account and forwards the requests of the Xpl
 
 ### 2. Requirements
 
-- IP-Symcon 7.0 or newer
+- Symcon 7.1 or newer
 - Xplora parent account with at least one watch
 - Internet access to `api.prod.myxplora.com`
 

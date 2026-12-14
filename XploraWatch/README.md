@@ -35,7 +35,7 @@ Shows location, address, safe zone, battery and charging state of one Xplora wat
 
 ### 2. Requirements
 
-- IP-Symcon 7.0 or newer
+- Symcon 7.1 or newer
 - An active "Xplora Cloud" instance
 
 ### 3. Compatibility

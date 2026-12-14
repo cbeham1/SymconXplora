@@ -22,7 +22,7 @@ Instanz „Xplora Watch“ an.
 
 ### 2. Voraussetzungen
 
-- IP-Symcon 7.0 oder neuer
+- Symcon 7.1 oder neuer
 - aktive Instanz „Xplora Cloud“
 
 ### 3. Installation
