@@ -43,6 +43,9 @@ class XploraCloud extends IPSModule
     /** School mode (silent times) of the watch: start/end in minutes after midnight, weekRepeat = 7 flags starting with Sunday. */
     private const QUERY_SILENT_TIMES = 'query SilentTimes($uid: String!) { silentTimes(uid: $uid) {'
         . ' __typename id vendorId start end weekRepeat status } }';
+    /** Restart / switch off the watch (as in ha-xplora-watch). Switching on is only possible at the watch itself. */
+    private const QUERY_REBOOT = 'mutation reboot($uid: String!) { reboot(uid: $uid) }';
+    private const QUERY_SHUTDOWN = 'mutation ShutDown($uid: String!) { shutDown(uid: $uid) }';
 
     public function Create(): void
     {
@@ -124,7 +127,7 @@ class XploraCloud extends IPSModule
 
     /**
      * Requests of the children. Buffer is a JSON object with the keys
-     * "Function" (GetWards, GetLastLocation, RequestLocation, GetSilentTimes) and "WardID".
+     * "Function" (GetWards, GetLastLocation, RequestLocation, GetSilentTimes, Reboot, Shutdown) and "WardID".
      * Returns a JSON object with either "result" or "error".
      */
     public function ForwardData($JSONString): string
@@ -153,6 +156,14 @@ class XploraCloud extends IPSModule
                 case 'GetSilentTimes':
                     $this->CheckWardID($wardID);
                     $result = (array) ($this->Query(self::QUERY_SILENT_TIMES, ['uid' => $wardID], 'SilentTimes')['silentTimes'] ?? []);
+                    break;
+                case 'Reboot':
+                    $this->CheckWardID($wardID);
+                    $result = (bool) ($this->Query(self::QUERY_REBOOT, ['uid' => $wardID], 'reboot')['reboot'] ?? false);
+                    break;
+                case 'Shutdown':
+                    $this->CheckWardID($wardID);
+                    $result = (bool) ($this->Query(self::QUERY_SHUTDOWN, ['uid' => $wardID], 'ShutDown')['shutDown'] ?? false);
                     break;
                 case 'Overview':
                     // Data of a watch for the overview tile (no cloud request)

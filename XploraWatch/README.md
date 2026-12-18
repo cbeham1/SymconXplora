@@ -61,6 +61,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | Second place: name            | e.g. School, Work, Second home (empty = "Second place")                        |
 | Second place: location        | Location of the second place; empty = no second place                          |
 | Second place: radius          | Meters around the second place (default 150, plus accuracy, max. 200 m)        |
+| Buttons "Restart" / "Switch off" | Power button at the top right of the instance tile: choose restart or switch off, then confirm (default off). The form always has both commands, also with confirmation |
 | Read school mode times        | Reads the school mode times of the Xplora app: variables "School mode active" and "School mode times" (default on) |
 | Create status tile            | HTML box "Status tile" for the tile visualization (default on)                 |
 | Instance as tile              | The instance itself can be placed in the tile visualization (HTML-SDK): own tile with map over the whole area, battery ring, status, distance to home and to the second place, location time and age, location type, accuracy, safe zone, address, interactive map (map/satellite, center, track of today), "away since", route and time away today, location history (on big tiles as large panel next to the information with date and replay, otherwise as picture-in-picture; click opens it in the tile) and button "Request location" (requests a location, reads it again after 60 s) (default on) |
@@ -153,6 +154,10 @@ connection of the watch as "away" in a presence logic.
 
 `string XPLW_GetSchoolModeTimes(int $InstanceID);` (from 1.35)
 School mode times as JSON, e.g. `[{"start":"07:30","end":"13:00","days":[1,2,3,4],"enabled":true}]` (1 = Monday … 7 = Sunday).
+
+`bool XPLW_Reboot(int $InstanceID);` / `bool XPLW_Shutdown(int $InstanceID);` (from 1.35)
+Restarts or switches off the watch (without confirmation – the confirmation is part of the tile and the form only).
+`true` if the watch accepted the command. Switching on is only possible at the watch itself.
 
 `bool XPLW_UpdateSchoolMode(int $InstanceID);` (from 1.35)
 Sets "School mode active" again from the stored times (runs automatically at every start/end).

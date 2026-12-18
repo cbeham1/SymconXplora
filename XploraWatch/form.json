@@ -127,6 +127,11 @@
         },
         {
             "type": "CheckBox",
+            "name": "PowerButtons",
+            "caption": "Buttons \"Restart\" and \"Switch off\" in the instance tile (with confirmation)"
+        },
+        {
+            "type": "CheckBox",
             "name": "TileRoute",
             "caption": "Show the day route in the instance tile (otherwise button \"Signal tracking\")"
         },
@@ -215,6 +220,23 @@
             "type": "Button",
             "caption": "Request location from watch",
             "onClick": "echo XPLW_RequestLocation($id) ? 'OK' : 'Error';"
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Restart watch",
+                    "confirm": "Restart the watch now? It cannot be reached for about one minute.",
+                    "onClick": "echo XPLW_Reboot($id) ? 'OK' : 'Error';"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Switch off watch",
+                    "confirm": "Really switch off the watch? It can only be switched on again at the watch itself.",
+                    "onClick": "echo XPLW_Shutdown($id) ? 'OK' : 'Error';"
+                }
+            ]
         },
         {
             "type": "ExpansionPanel",

@@ -71,6 +71,8 @@ class XploraWatch extends IPSModule
         $this->RegisterPropertyBoolean('ShowSchoolMode', true);
         $this->RegisterAttributeString('SilentTimes', '[]');
         $this->RegisterAttributeInteger('SilentTimesRead', 0);
+        // Buttons "Restart" and "Switch off" in the instance tile (with confirmation), off by default
+        $this->RegisterPropertyBoolean('PowerButtons', false);
 
         $this->RegisterTimer('Update', 0, 'XPLW_Update($_IPS[\'TARGET\']);');
         $this->RegisterTimer('SchoolMode', 0, 'XPLW_UpdateSchoolMode($_IPS[\'TARGET\']);');
@@ -184,6 +186,19 @@ class XploraWatch extends IPSModule
                     $this->SetTimerInterval('Update', self::LOCATE_UPDATE_DELAY * 1000);
                 }
                 break;
+            case 'Reboot':
+            case 'Shutdown':
+                // The tile asks for confirmation; the buttons must be enabled in the instance
+                if (!$this->ReadPropertyBoolean('PowerButtons')) {
+                    throw new Exception('Power buttons are disabled');
+                }
+                $ok = $Ident === 'Reboot' ? $this->Reboot() : $this->Shutdown();
+                if ($this->InstanceTileActive()) {
+                    $text = $Ident === 'Reboot' ? ($ok ? 'The watch is restarting.' : 'The watch did not accept the restart (switched off or offline?).')
+                        : ($ok ? 'The watch is switching off. It can only be switched on again at the watch.' : 'The watch did not accept the command (switched off or offline?).');
+                    $this->UpdateVisualizationValue(json_encode(['notice' => $this->Translate($text), 'ok' => $ok]));
+                }
+                break;
             default:
                 throw new Exception('Invalid Ident');
         }
@@ -218,6 +233,18 @@ class XploraWatch extends IPSModule
             'route'    => $this->Translate('Route today'),
             'away'     => $this->Translate('Away from home today'),
             'locs'     => $this->Translate('%d locations'),
+            'power'    => $this->Translate('Restart or switch off'),
+            'powerHint'=> $this->Translate('What should happen with the watch of %s?'),
+            'reboot'   => $this->Translate('Restart'),
+            'rebootHint'=> $this->Translate('The watch is offline for about one minute'),
+            'shutdown' => $this->Translate('Switch off'),
+            'shutdownHint'=> $this->Translate('Switching on again only at the watch'),
+            'rebootQ'  => $this->Translate('Restart the watch of %s?'),
+            'rebootText'=> $this->Translate('The watch of %s restarts and cannot be reached for about one minute.'),
+            'shutdownQ'=> $this->Translate('Really switch off the watch of %s?'),
+            'shutdownText'=> $this->Translate('The watch of %s will be switched off. It can then neither be located nor called and can only be switched on again at the watch itself.'),
+            'cancel'   => $this->Translate('Cancel'),
+            'sending'  => $this->Translate('Sending …'),
         ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
         $initial = json_encode($this->InstanceTileMessage(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         return strtr((string) file_get_contents(__DIR__ . '/tile.html'), [
@@ -402,6 +429,20 @@ class XploraWatch extends IPSModule
         return $this->Request('RequestLocation') !== null;
     }
 
+    /** Restarts the watch. Returns true if the watch accepted the command. */
+    public function Reboot(): bool
+    {
+        $this->LogMessage(sprintf('Restart of watch %s requested', $this->GetWatchName()), KL_NOTIFY);
+        return $this->Request('Reboot') === true;
+    }
+
+    /** Switches the watch off. It can only be switched on again at the watch itself. Returns true if the watch accepted the command. */
+    public function Shutdown(): bool
+    {
+        $this->LogMessage(sprintf('Switch-off of watch %s requested', $this->GetWatchName()), KL_NOTIFY);
+        return $this->Request('Shutdown') === true;
+    }
+
     /**
      * Sets "School mode active" from the stored school mode times and starts the timer for the next start or end.
      * The times themselves are read from the cloud with the regular update (at most hourly). Returns the current state.
@@ -419,6 +460,9 @@ class XploraWatch extends IPSModule
         $this->SetValueIfChanged('SchoolModeTimes', $this->SchoolModeText($entries));
         $next = $this->NextSchoolModeChange($now, $entries);
         $this->SetTimerInterval('SchoolMode', $next > 0 ? ($next - $now + 1) * 1000 : 0);
+        if ($this->InstanceTileActive() && IPS_GetKernelRunlevel() === KR_READY) {
+            $this->UpdateVisualizationValue(json_encode($this->InstanceTileMessage()));
+        }
         $this->SendDebug('SchoolMode', ($active ? 'active' : 'inactive') . ($next > 0 ? ', next change ' . date('d.m. H:i', $next) : ''), 0);
         return $active;
     }
@@ -1183,6 +1227,10 @@ class XploraWatch extends IPSModule
             $values[] = ['pin', sprintf($this->Translate('Distance to %s'), $this->GetPlace2Name()), $d['atPlace2'] ? sprintf($this->Translate('At %s'), $this->GetPlace2Name()) : $km((float) $d['distance2'])];
         }
         $values[] = ['clock', $this->Translate('Location time'), $d['time'] > 0 ? (date('Ymd', $d['time']) === date('Ymd') ? date('H:i', $d['time']) : date('d.m. H:i', $d['time'])) : '–', 'age'];
+        $school = $this->SchoolModeBox();
+        if ($school !== null) {
+            $values[] = $school;
+        }
         if ($type !== '') {
             $values[] = ['signal', $this->Translate('Location type'), $type];
         }
@@ -1212,7 +1260,32 @@ class XploraWatch extends IPSModule
             'history'  => $this->ReadPropertyBoolean('ShowHistory') ? $this->HookPath() . '?t=' . $this->ReadAttributeString('HookToken') : null,
             // Day route shown in the tile, otherwise only a button "Signal tracking" that opens the history in the whole tile
             'route'    => $this->ReadPropertyBoolean('TileRoute'),
+            // Buttons "Restart" / "Switch off" (with confirmation in the tile)
+            'power'    => $this->ReadPropertyBoolean('PowerButtons'),
         ];
+    }
+
+    /** Value box "School mode" for the instance tile: "active until 13:00" or "from Mon 07:26"; null without times. */
+    private function SchoolModeBox(): ?array
+    {
+        if (!$this->ReadPropertyBoolean('ShowSchoolMode')) {
+            return null;
+        }
+        $entries = array_filter($this->SchoolModeEntries(), static fn (array $e): bool => $e['enabled'] && $e['days'] !== []);
+        if ($entries === []) {
+            return null;
+        }
+        $now = time();
+        $next = $this->NextSchoolModeChange($now, $entries);
+        $when = '';
+        if ($next > 0) {
+            $names = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
+            $when = date('Ymd', $next) === date('Ymd', $now) ? date('H:i', $next) : $this->Translate($names[(int) date('N', $next)]) . ' ' . date('H:i', $next);
+        }
+        if ($this->SchoolModeAt($now, $entries)) {
+            return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('active until %s'), $when) : $this->Translate('active'), 'on'];
+        }
+        return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('off · from %s'), $when) : $this->Translate('off')];
     }
 
     /** The cloud instance shows the overview tile of all watches. */

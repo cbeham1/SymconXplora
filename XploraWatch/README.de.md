@@ -65,6 +65,7 @@ Tipp: Die Instanz „Xplora `<Name>`“ nennen, z. B. „Xplora Lena“ – Kach
 | Zweiter Ort: Name | z. B. Schule, Arbeit, 2. Heim (leer = „Zweiter Ort“) |
 | Zweiter Ort: Standort | Standort des zweiten Orts; leer = kein zweiter Ort |
 | Zweiter Ort: Radius | Meter um den zweiten Ort (Standard 150, plus Genauigkeit der Ortung, max. 200 m Zuschlag) |
+| Knöpfe „Neu starten“ und „Ausschalten“ | Ein/Aus-Knopf oben rechts in der Instanz-Kachel: Auswahl Neu starten / Ausschalten, danach Sicherheitsabfrage (Standard aus). Im Formular gibt es die beiden Befehle immer, ebenfalls mit Rückfrage |
 | Schulmodus-Zeiten lesen | liest die Schulmodus-Zeiten aus der Xplora-App: Variablen „Schulmodus aktiv“ und „Schulmodus-Zeiten“ (Standard an) |
 | Statuskachel anlegen | HTML-Box „Statuskachel“ (Standard an) |
 | Instanz als Kachel | Die Instanz selbst kann als Kachel in die Kachel-Visualisierung gezogen werden (HTML-SDK): Karte über die ganze Fläche (Zoom, Karte/Satellit, Zentrieren, Spur von heute), Akku-Ring, Status mit „unterwegs seit“, Abstand zu Hause und zum zweiten Ort, Ortungszeit und -alter, Ortungsart, Genauigkeit, Sicherheitszone, Weg und Zeit außer Haus heute, Adresse, Tagesroute (mit „Verlauf aufzeichnen“) und Knopf „Ortung anfordern“ (fordert eine Ortung an, nach 60 s wird neu abgefragt); passt sich der Kachelgröße an (Standard an) |
@@ -172,6 +173,10 @@ fehlende WLAN-Verbindung der Uhr in dieser Zeit nicht als „weg“ zu werten.
 
 `string XPLW_GetSchoolModeTimes(int $InstanzID);` (ab 1.35)
 Schulmodus-Zeiten als JSON, z. B. `[{"start":"07:30","end":"13:00","days":[1,2,3,4],"enabled":true}]` (1 = Montag … 7 = Sonntag).
+
+`bool XPLW_Reboot(int $InstanzID);` / `bool XPLW_Shutdown(int $InstanzID);` (ab 1.35)
+Startet die Uhr neu bzw. schaltet sie aus (ohne Rückfrage – die Sicherheitsabfrage gibt es nur in Kachel und
+Formular). `true`, wenn die Uhr den Befehl angenommen hat. Einschalten geht nur an der Uhr selbst.
 
 `bool XPLW_UpdateSchoolMode(int $InstanzID);` (ab 1.35)
 Setzt „Schulmodus aktiv“ aus den gespeicherten Zeiten neu (läuft automatisch bei jedem Beginn/Ende).
