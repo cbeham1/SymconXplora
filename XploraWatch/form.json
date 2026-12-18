@@ -207,6 +207,11 @@
         },
         {
             "type": "CheckBox",
+            "name": "StatusPhoto",
+            "caption": "Satellite picture of the current place as background of the status card while on the way (Esri)"
+        },
+        {
+            "type": "CheckBox",
             "name": "ShowMiniTile",
             "caption": "Create mini tile (small HTML box: status, battery, distance, age of the location)"
         },

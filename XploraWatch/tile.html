@@ -37,6 +37,14 @@
   /* Status card: state in its meaning color, actions below */
   .stat { grid-area: stat; display: flex; flex-direction: column; justify-content: space-between; gap: .7em;
           background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 20%, var(--cell)), var(--cell) 70%); }
+  /* On the way: satellite picture of the place behind the status card, faded towards the text */
+  .stat.photo { background:
+      linear-gradient(100deg, color-mix(in srgb, var(--cell) 92%, transparent) 0%, color-mix(in srgb, var(--cell) 72%, transparent) 40%, color-mix(in srgb, var(--cell) 10%, transparent) 100%),
+      var(--img) center / cover no-repeat, var(--cell); }
+  .stat.photo::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+      background: var(--sc); border: 2px solid #fff; box-shadow: 0 0 0 6px color-mix(in srgb, var(--sc) 35%, transparent), 0 2px 8px rgba(0,0,0,.5); }
+  .stat.photo > * { position: relative; z-index: 1; }
+  .stat.photo .pill:not(.pri) { background: color-mix(in srgb, var(--cell) 78%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .stat .lbl { display: flex; align-items: center; gap: .45em; color: var(--sub); font-size: .8em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
   .stat .dot { width: .6em; height: .6em; border-radius: 50%; background: var(--sc); box-shadow: 0 0 0 .25em color-mix(in srgb, var(--sc) 25%, transparent); }
   .xs { font-weight: 700; font-size: 1.55em; line-height: 1.15; color: var(--sc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -326,6 +334,14 @@
     return '<div class="cell val' + (cls ? ' ' + cls : '') + '">' + icon(v[0]) + (inner || '') + '<div><span>' + esc(v[1]) + '</span><b>' + esc(v[2]) + (extra || '') + '</b></div></div>';
   }
 
+  // Satellite picture around the location (Esri World Imagery, same source as the satellite map; about 370 × 230 m)
+  function photoUrl(d) {
+    var dx = 0.0025, dy = 0.00105;
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='
+      + [d.lng - dx, d.lat - dy, d.lng + dx, d.lat + dy].map(function (v) { return v.toFixed(6); }).join(',')
+      + '&bboxSR=4326&imageSR=3857&size=1000,560&format=jpg&f=image';
+  }
+
   function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
   function seg(a, b, color) { return '<b style="left:' + (a / 14.4).toFixed(2) + '%;width:' + ((b - a) / 14.4).toFixed(2) + '%' + (color ? ';background:' + color : '') + '"></b>'; }
   var TICKS = '<div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
@@ -412,7 +428,7 @@
     for (var k = 0; k < vals.length; k++) { if (vals[k][0] === 'school') { school = vals.splice(k, 1)[0]; break; } }
     var bigV = school || vals.shift();
     var h = '<div class="space"></div><div class="cell slot" id="smap" style="grid-area:map"></div>'
-      + '<div class="cell stat"><div><div class="lbl"><span class="dot"></span>' + esc(d.name) + '</div><div class="xs">' + esc(d.status) + '</div>'
+      + '<div class="cell stat' + (d.photo ? ' photo" style="--img:url(\'' + photoUrl(d) + '\')' : '') + '"><div><div class="lbl"><span class="dot"></span>' + esc(d.name) + '</div><div class="xs">' + esc(d.status) + '</div>'
       + (sub ? '<div class="xu">' + esc(sub) + '</div>' : '')
       + (d.address ? '<div class="xa">' + icon('pin') + '<span>' + esc(d.address) + '</span></div>' : '') + '</div>' + dayBar(d) + '<div class="acts">'
       + '<button class="pill pri" id="xbtn"' + (busy ? ' disabled' : '') + '>' + icon('locate') + '<span>' + esc(busy ? T.pending : T.locate) + '</span></button>'

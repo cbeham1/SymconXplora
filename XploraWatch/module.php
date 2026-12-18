@@ -58,6 +58,8 @@ class XploraWatch extends IPSModule
         $this->RegisterPropertyBoolean('TileRoute', true);
         $this->RegisterPropertyBoolean('ShowMiniTile', false);
         $this->RegisterPropertyBoolean('ShowPlaceName', true);
+        // Satellite picture of the current location as background of the status card while on the way
+        $this->RegisterPropertyBoolean('StatusPhoto', true);
         $this->RegisterPropertyBoolean('TileMap', true);
         $this->RegisterPropertyInteger('TileTheme', 0);
         $this->RegisterPropertyInteger('OverviewColor', -1);
@@ -1343,6 +1345,9 @@ class XploraWatch extends IPSModule
             'lng'      => (float) $d['lng'],
             'accuracy' => (int) $d['accuracy'],
             'atHome'   => $d['atHome'],
+            // Picture of the place only while on the way (not at home or at one of the places)
+            'photo'    => $this->ReadPropertyBoolean('StatusPhoto') && $d['atHome'] === false
+                && ($d['atPlace2'] ?? null) !== true && ($d['atPlace3'] ?? null) !== true,
             'home'     => $this->GetHome(),
             'radius'   => $this->ReadPropertyInteger('HomeRadius'),
             'place2'   => $this->GetPlace2() === null ? null : ['pos' => $this->GetPlace2(), 'name' => $this->GetPlace2Name()],
