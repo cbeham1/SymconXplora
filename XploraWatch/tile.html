@@ -41,6 +41,9 @@
   .stat .dot { width: .6em; height: .6em; border-radius: 50%; background: var(--sc); box-shadow: 0 0 0 .25em color-mix(in srgb, var(--sc) 25%, transparent); }
   .xs { font-weight: 700; font-size: 1.55em; line-height: 1.15; color: var(--sc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .xu { color: var(--fg); font-size: max(12px, 1em); margin-top: .25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+  .xa { display: flex; gap: .45em; align-items: flex-start; margin-top: .7em; color: var(--sub); font-size: max(12px, .92em); line-height: 1.35; }
+  .xa svg { width: 1.15em; height: 1.15em; flex: none; margin-top: .1em; stroke: var(--acc); }
+  .xa span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .acts { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; }
   .pill { display: flex; align-items: center; gap: .45em; font-weight: 650; font-size: max(12px, .9em); padding: .6em 1.1em; border-radius: 2em; border: 1px solid var(--line);
           background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); white-space: nowrap; }
@@ -107,7 +110,7 @@
   #xw.L-map #xg { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "space space" "stat stat" "bat sch"; }
   #xg > .space { display: none; grid-area: space; }
   #xw.L-map #xg > .space { display: block; visibility: hidden; pointer-events: none; }
-  /* On the map only the essentials: status, battery, school mode, address */
+  /* On the map only the essentials: status (with address), battery, school mode */
   #xw.L-map #xg > .val:not(.big):not(.wide) { display: none; }
   #xw.L-map #xg > .cell { background: var(--box); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 8px 24px -10px var(--shadow); }
   #xw.L-map #xg > .stat { background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 22%, var(--box)), var(--box) 70%); }
@@ -300,7 +303,8 @@
     var bigV = school || vals.shift();
     var h = '<div class="space"></div><div class="cell slot" id="smap" style="grid-area:map"></div>'
       + '<div class="cell stat"><div><div class="lbl"><span class="dot"></span>' + esc(d.name) + '</div><div class="xs">' + esc(d.status) + '</div>'
-      + (sub ? '<div class="xu">' + esc(sub) + '</div>' : '') + '</div><div class="acts">'
+      + (sub ? '<div class="xu">' + esc(sub) + '</div>' : '')
+      + (d.address ? '<div class="xa">' + icon('pin') + '<span>' + esc(d.address) + '</span></div>' : '') + '</div><div class="acts">'
       + '<button class="pill pri" id="xbtn"' + (busy ? ' disabled' : '') + '>' + icon('locate') + '<span>' + esc(busy ? T.pending : T.locate) + '</span></button>'
       + (d.history && !wideNow ? '<button class="pill" id="xtrk">' + icon('route') + '<span>' + esc(T.tracking) + '</span></button>' : '')
       + '<span class="sp"></span><button class="pill ico" id="bset" title="' + esc(T.settings) + '">' + icon('gear') + '</button>'
@@ -315,7 +319,6 @@
       h += val(['route', T.route, len(s.route)], n++ >= 4 ? 'opt' : '', ' <i>' + esc(T.locs.replace('%d', s.count)) + '</i>');
       if (d.home) { h += val(['away', T.away, dauer(s.away)], n++ >= 4 ? 'opt' : ''); }
     }
-    if (d.address) { h += val(['addr', T.address, d.address], 'wide" id="xaddr'); }
     G.innerHTML = h;
     G.classList.toggle('hist', wideNow);
     fitAddress();
@@ -335,15 +338,13 @@
     history();
   }
 
-  // The address fills the rest of the last row (at least 2 columns)
+  // The last value card fills the rest of its row, so no row ends with a gap
   function fitAddress() {
-    var a = document.getElementById('xaddr');
-    if (!a) { return; }
     // Explicit columns from the template areas (gridTemplateColumns would also count implicit columns)
-    var first = (getComputedStyle(G).gridTemplateAreas.match(/"([^"]*)"/) || [])[1] || 'a a', cols = first.trim().split(/\s+/).length, n = 0;
-    G.querySelectorAll('.val:not(.big):not(.wide)').forEach(function (v) { if (getComputedStyle(v).display !== 'none') { n++; } });
-    var free = cols - n % cols;
-    a.style.gridColumn = 'span ' + (free >= 2 ? free : cols);
+    var first = (getComputedStyle(G).gridTemplateAreas.match(/"([^"]*)"/) || [])[1] || 'a a', cols = first.trim().split(/\s+/).length, shown = [];
+    G.querySelectorAll('.val:not(.big)').forEach(function (v) { v.style.gridColumn = ''; if (getComputedStyle(v).display !== 'none') { shown.push(v); } });
+    var rest = shown.length % cols;
+    if (rest) { shown[shown.length - 1].style.gridColumn = 'span ' + (cols - rest + 1); }
   }
 
   // Map type and "Center" buttons in the top right corner of the map card
