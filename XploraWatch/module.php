@@ -61,6 +61,8 @@ class XploraWatch extends IPSModule
         $this->RegisterPropertyInteger('HistoryDays', 15);
 
         $this->RegisterAttributeString('History', '[]');
+        // Battery level of the last 48 hours for the battery analysis in the tile: [time, level, charging]
+        $this->RegisterAttributeString('BatteryHistory', '[]');
         $this->RegisterAttributeString('HookToken', '');
 
         $this->RegisterAttributeInteger('LastLocateRequest', 0);
@@ -252,6 +254,12 @@ class XploraWatch extends IPSModule
             'today'       => $this->Translate('Today'),
             'atHome'      => $this->Translate('At home'),
             'onTheWay'    => $this->Translate('On the way'),
+            'batTitle'    => $this->Translate('Battery last 24 h'),
+            'batUse'      => $this->Translate('Consumption'),
+            'batRate'     => $this->Translate('%s % per hour'),
+            'batLeft'     => $this->Translate('Lasts about'),
+            'batFull'     => $this->Translate('Full in about'),
+            'batWait'     => $this->Translate('The battery curve fills up with the next updates.'),
             'power'       => $this->Translate('Restart or switch off'),
             'powerHint'   => $this->Translate('What should happen with the watch of %s?'),
             'reboot'      => $this->Translate('Restart'),
@@ -317,6 +325,7 @@ class XploraWatch extends IPSModule
 
         if (isset($location['battery'])) {
             $this->SetValueIfChanged('Battery', max(0, min(100, (int) $location['battery'])));
+            $this->AddBatteryPoint(max(0, min(100, (int) $location['battery'])), (bool) ($location['isCharging'] ?? false));
         }
         $this->SetValueIfChanged('Charging', (bool) ($location['isCharging'] ?? false));
 
@@ -1274,6 +1283,7 @@ class XploraWatch extends IPSModule
             'sub'      => $sub,
             'battery'  => $d['battery'],
             'charging' => (bool) $d['charging'],
+            'batHist'  => $this->RecentBattery(),
             'time'     => (int) $d['time'],
             'values'   => $values,
             'address'  => $d['address'],
@@ -1397,6 +1407,43 @@ class XploraWatch extends IPSModule
             'DataID' => self::DATA_TO_PARENT,
             'Buffer' => json_encode(['Function' => 'Overview', 'InstanceID' => $this->InstanceID, 'Entry' => $entry]),
         ]));
+    }
+
+    /**
+     * Battery history for the battery analysis: a point when level or charging changed, otherwise at most every 10 minutes;
+     * points older than 48 hours are removed.
+     */
+    private function AddBatteryPoint(int $level, bool $charging): void
+    {
+        $now = time();
+        $points = json_decode($this->ReadAttributeString('BatteryHistory'), true) ?: [];
+        $last = $points === [] ? null : $points[count($points) - 1];
+        if ($last !== null && (int) $last[1] === $level && (bool) $last[2] === $charging && $now - (int) $last[0] < 600) {
+            return;
+        }
+        $points[] = [$now, $level, $charging ? 1 : 0];
+        $limit = $now - 48 * 3600;
+        $points = array_values(array_filter($points, static fn (array $p): bool => $p[0] >= $limit));
+        $this->WriteAttributeString('BatteryHistory', json_encode($points));
+    }
+
+    /** Battery points of the last 24 hours (plus the last one before, so the curve starts at the left edge). */
+    private function RecentBattery(): array
+    {
+        $limit = time() - 24 * 3600;
+        $before = null;
+        $points = [];
+        foreach (json_decode($this->ReadAttributeString('BatteryHistory'), true) ?: [] as $p) {
+            if ($p[0] < $limit) {
+                $before = $p;
+                continue;
+            }
+            $points[] = $p;
+        }
+        if ($before !== null) {
+            array_unshift($points, $before);
+        }
+        return $points;
     }
 
     /** Recorded locations of the last $seconds as [time, latitude, longitude, accuracy]. */
