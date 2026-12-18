@@ -61,7 +61,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | Second place: name            | e.g. School, Work, Second home (empty = "Second place")                        |
 | Second place: location        | Location of the second place; empty = no second place                          |
 | Second place: radius          | Meters around the second place (default 150, plus accuracy, max. 200 m)        |
-| Satellite picture while on the way | Satellite picture (Esri) of the current place as background of the status card while the watch is neither at home nor at one of the places (default on) |
+| Satellite picture in the status card | Satellite picture (Esri) of the current place as background of the status card, also at home (default on). Mind screenshots: it then shows your home |
 | Third place: name, location, radius | Like the second place, e.g. work or school (status turquoise)            |
 | View of the instance tile     | Cards (bento grid, default), map as background (only status, battery, school mode, address over the map) or compact (without map). Also switchable with the gear in the tile, together with the design like visualization / light / dark; stored in the instance (same on all devices) |
 | Buttons "Restart" / "Switch off" | Power button at the top right of the instance tile: choose restart or switch off, then confirm (default off). The form always has both commands, also with confirmation |

@@ -208,7 +208,7 @@
         {
             "type": "CheckBox",
             "name": "StatusPhoto",
-            "caption": "Satellite picture of the current place as background of the status card while on the way (Esri)"
+            "caption": "Satellite picture of the current place as background of the status card (Esri)"
         },
         {
             "type": "CheckBox",

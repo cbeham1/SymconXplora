@@ -37,7 +37,7 @@
   /* Status card: state in its meaning color, actions below */
   .stat { grid-area: stat; display: flex; flex-direction: column; justify-content: space-between; gap: .7em;
           background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 20%, var(--cell)), var(--cell) 70%); }
-  /* On the way: satellite picture of the place behind the status card, faded towards the text */
+  /* Satellite picture of the current place behind the status card, faded towards the text */
   .stat.photo { background:
       linear-gradient(100deg, color-mix(in srgb, var(--cell) 92%, transparent) 0%, color-mix(in srgb, var(--cell) 72%, transparent) 40%, color-mix(in srgb, var(--cell) 10%, transparent) 100%),
       var(--img) center / cover no-repeat, var(--cell); }
@@ -100,6 +100,7 @@
   .xday .hd i::before { content: ''; width: .8em; height: .8em; border-radius: .25em; background: var(--k); }
   .bar { position: relative; height: 1em; border-radius: .5em; background: var(--track); overflow: hidden; }
   .xday .bar { height: 1.5em; border-radius: .75em; }
+  .xday .bar b { border-radius: 0; }
   .bar b { position: absolute; top: 0; bottom: 0; border-radius: .5em; font-size: inherit; }
   .bar .now { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--fg); border-radius: 2px; }
   .ticks { display: flex; justify-content: space-between; color: var(--sub); font-size: max(12px, .85em); }
@@ -350,9 +351,14 @@
   var HOMEC = '#2ecc71', AWAYC = '#f5a623';
   function dayBar(d) {
     if (!d.home || d.atHome === null || !d.points.length) { return ''; }
-    var midnight = new Date().setHours(0, 0, 0, 0) / 1000, now = Date.now() / 1000, p = d.points, h = '', st = null, from = midnight;
+    var midnight = new Date().setHours(0, 0, 0, 0) / 1000, now = Date.now() / 1000, p = d.points, h = '', st = null, from = midnight, runs = [];
     function out(q) { return dist(q[1], q[2], d.home[0], d.home[1]) > d.radius + Math.min(q[3] || 0, 200); }
-    function add(to) { if (st !== null && to > from) { h += seg((from - midnight) / 60, (to - midnight) / 60, st ? AWAYC : HOMEC); } }
+    // One run per state: a new run only when the state changes
+    function add(to) {
+      if (st === null || to <= from) { return; }
+      var last = runs[runs.length - 1];
+      if (last && last.st === st) { last.to = to; } else { runs.push({ st: st, from: from, to: to }); }
+    }
     for (var i = 0; i < p.length; i++) {
       if (p[i][0] <= midnight) { st = out(p[i]); continue; }
       add(p[i][0]);
@@ -360,6 +366,14 @@
       st = out(p[i]);
     }
     add(now);
+    // Runs shorter than 10 minutes (single outliers of the location) belong to the run before
+    for (i = 1; i < runs.length; i++) {
+      if (runs[i].to - runs[i].from < 600) { runs[i - 1].to = runs[i].to; runs.splice(i, 1); i--; }
+    }
+    for (i = 1; i < runs.length; i++) {
+      if (runs[i].st === runs[i - 1].st) { runs[i - 1].to = runs[i].to; runs.splice(i, 1); i--; }
+    }
+    runs.forEach(function (r) { h += seg((r.from - midnight) / 60, (r.to - midnight) / 60, r.st ? AWAYC : HOMEC); });
     if (!h) { return ''; }
     return '<div class="xday"><div class="hd"><span>' + esc(T.today) + '</span><span><i style="--k:' + HOMEC + '">' + esc(T.atHome) + '</i><i style="--k:' + AWAYC + '">' + esc(T.onTheWay) + '</i></span></div>'
       + '<div class="bar">' + h + '<span class="now" style="left:' + (nowMin() / 14.4).toFixed(2) + '%"></span></div>' + TICKS + '</div>';

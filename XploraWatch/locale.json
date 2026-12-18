@@ -133,7 +133,7 @@
             "Location of the second place": "Standort des zweiten Orts",
             "Radius of the second place": "Radius des zweiten Orts",
             "Third place": "Dritter Ort",
-            "Satellite picture of the current place as background of the status card while on the way (Esri)": "Satellitenbild des aktuellen Orts als Hintergrund der Status-Karte, solange die Uhr unterwegs ist (Esri)",
+            "Satellite picture of the current place as background of the status card (Esri)": "Satellitenbild des aktuellen Orts als Hintergrund der Status-Karte (Esri)",
             "Optional: a third place such as work or school. With a location the variables \"At <name>\" and \"Distance to <name>\" are created.": "Optional: ein dritter Ort wie Arbeit oder Schule. Mit einem Standort werden die Variablen „<Name>“ (anwesend/abwesend) und „Abstand zu <Name>“ angelegt.",
             "Name (e.g. Work, School)": "Name (z. B. Arbeit, Schule)",
             "Location of the third place": "Standort des dritten Orts",

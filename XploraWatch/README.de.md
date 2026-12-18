@@ -65,7 +65,7 @@ Tipp: Die Instanz „Xplora `<Name>`“ nennen, z. B. „Xplora Lena“ – Kach
 | Zweiter Ort: Name | z. B. Schule, Arbeit, 2. Heim (leer = „Zweiter Ort“) |
 | Zweiter Ort: Standort | Standort des zweiten Orts; leer = kein zweiter Ort |
 | Zweiter Ort: Radius | Meter um den zweiten Ort (Standard 150, plus Genauigkeit der Ortung, max. 200 m Zuschlag) |
-| Satellitenbild bei „Unterwegs“ | Satellitenbild (Esri) des aktuellen Orts als Hintergrund der Status-Karte, solange die Uhr weder zu Hause noch an einem der Orte ist (Standard an) |
+| Satellitenbild in der Status-Karte | Satellitenbild (Esri) des aktuellen Orts als Hintergrund der Status-Karte, auch zu Hause (Standard an). Achtung bei Screenshots: zeigt dann den Wohnort |
 | Dritter Ort: Name, Standort, Radius | wie der zweite Ort, z. B. Arbeit oder Schule (Status türkis) |
 | Ansicht der Instanz-Kachel | Karten (Bento-Raster, Standard), Karte als Hintergrund (nur Status, Akku, Schulmodus, Adresse über der Karte) oder Kompakt (ohne Karte). Auch über das Zahnrad in der Kachel umschaltbar – dort zusätzlich Design Wie Visu / Hell / Dunkel; gespeichert in der Instanz (gilt auf allen Geräten) |
 | Knöpfe „Neu starten“ und „Ausschalten“ | Ein/Aus-Knopf oben rechts in der Instanz-Kachel: Auswahl Neu starten / Ausschalten, danach Sicherheitsabfrage (Standard aus). Im Formular gibt es die beiden Befehle immer, ebenfalls mit Rückfrage |
