@@ -112,6 +112,11 @@
         },
         {
             "type": "CheckBox",
+            "name": "ShowSchoolMode",
+            "caption": "Read school mode times from the Xplora app (variables \"School mode active\" and \"School mode times\")"
+        },
+        {
+            "type": "CheckBox",
             "name": "ShowTile",
             "caption": "Create status tile (HTML box for the tile visualization)"
         },

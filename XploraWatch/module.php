@@ -25,6 +25,8 @@ class XploraWatch extends IPSModule
     private const USER_AGENT = 'User-Agent: SymconXplora (+https://github.com/cbeham1/SymconXplora)';
 
     private const LOCATE_UPDATE_DELAY = 60;
+    /** School mode times are read from the cloud at most this often (they rarely change). */
+    private const SILENT_TIMES_MAX_AGE = 3600;
 
     private const STATUS_NO_WARD = 201;
     private const STATUS_REQUEST_FAILED = 202;
@@ -65,7 +67,13 @@ class XploraWatch extends IPSModule
         $this->RegisterAttributeString('PlaceCache', '{}');
         $this->RegisterAttributeString('TileData', '');
 
+        // School mode (silent times of the watch, as set in the Xplora app)
+        $this->RegisterPropertyBoolean('ShowSchoolMode', true);
+        $this->RegisterAttributeString('SilentTimes', '[]');
+        $this->RegisterAttributeInteger('SilentTimesRead', 0);
+
         $this->RegisterTimer('Update', 0, 'XPLW_Update($_IPS[\'TARGET\']);');
+        $this->RegisterTimer('SchoolMode', 0, 'XPLW_UpdateSchoolMode($_IPS[\'TARGET\']);');
     }
 
     public function ApplyChanges(): void
@@ -108,6 +116,16 @@ class XploraWatch extends IPSModule
         $this->MaintainVariable('Accuracy', $this->Translate('Accuracy'), VARIABLETYPE_INTEGER, 'XPL.Meter', 10, true);
         $this->MaintainVariable('LocateType', $this->Translate('Location type'), VARIABLETYPE_STRING, '', 11, true);
         $this->MaintainVariable('LocateTime', $this->Translate('Location time'), VARIABLETYPE_INTEGER, '~UnixTimestamp', 12, true);
+        $schoolMode = $this->ReadPropertyBoolean('ShowSchoolMode');
+        $this->MaintainVariable('SchoolMode', $this->Translate('School mode active'), VARIABLETYPE_BOOLEAN, '', 13, $schoolMode);
+        $this->MaintainVariable('SchoolModeTimes', $this->Translate('School mode times'), VARIABLETYPE_STRING, '', 14, $schoolMode);
+        // Read the times again with the next update (e.g. after switching on or after an update of the module)
+        $this->WriteAttributeInteger('SilentTimesRead', 0);
+        if (!$schoolMode) {
+            $this->SetTimerInterval('SchoolMode', 0);
+        } elseif (IPS_GetKernelRunlevel() === KR_READY) {
+            $this->UpdateSchoolMode();
+        }
         $this->MaintainVariable('Map', $this->Translate('Map'), VARIABLETYPE_STRING, '~HTMLBox', 20, $this->ReadPropertyBoolean('ShowMap'));
         $this->MaintainVariable('History', $this->Translate('Location history'), VARIABLETYPE_STRING, '~HTMLBox', 21, $this->ReadPropertyBoolean('ShowHistory'));
 
@@ -232,6 +250,9 @@ class XploraWatch extends IPSModule
         if (!$this->HasActiveParent()) {
             $this->SendDebug('Update', 'Cloud instance not active', 0);
             return false;
+        }
+        if ($this->ReadPropertyBoolean('ShowSchoolMode') && (time() - $this->ReadAttributeInteger('SilentTimesRead')) >= self::SILENT_TIMES_MAX_AGE) {
+            $this->ReadSchoolModeTimes();
         }
         $location = $this->Request('GetLastLocation');
         if (!is_array($location)) {
@@ -382,6 +403,47 @@ class XploraWatch extends IPSModule
     }
 
     /**
+     * Sets "School mode active" from the stored school mode times and starts the timer for the next start or end.
+     * The times themselves are read from the cloud with the regular update (at most hourly). Returns the current state.
+     */
+    public function UpdateSchoolMode(): bool
+    {
+        if (!$this->ReadPropertyBoolean('ShowSchoolMode')) {
+            $this->SetTimerInterval('SchoolMode', 0);
+            return false;
+        }
+        $entries = $this->SchoolModeEntries();
+        $now = time();
+        $active = $this->SchoolModeAt($now, $entries);
+        $this->SetValueIfChanged('SchoolMode', $active);
+        $this->SetValueIfChanged('SchoolModeTimes', $this->SchoolModeText($entries));
+        $next = $this->NextSchoolModeChange($now, $entries);
+        $this->SetTimerInterval('SchoolMode', $next > 0 ? ($next - $now + 1) * 1000 : 0);
+        $this->SendDebug('SchoolMode', ($active ? 'active' : 'inactive') . ($next > 0 ? ', next change ' . date('d.m. H:i', $next) : ''), 0);
+        return $active;
+    }
+
+    /**
+     * School mode times of the watch as JSON list, e.g.
+     * [{"start":"07:30","end":"13:00","days":[1,2,3,4],"enabled":true}] (days: 1 = Monday … 7 = Sunday).
+     */
+    public function GetSchoolModeTimes(): string
+    {
+        $list = [];
+        foreach ($this->SchoolModeEntries() as $entry) {
+            $list[] = ['start' => $this->MinuteText($entry['start']), 'end' => $this->MinuteText($entry['end']),
+                'days'         => $entry['days'], 'enabled' => $entry['enabled']];
+        }
+        return (string) json_encode($list);
+    }
+
+    /** True if the school mode of the watch is active at $Timestamp (0 = now), e.g. to ignore a missing WLAN connection. */
+    public function IsSchoolMode(int $Timestamp): bool
+    {
+        return $this->SchoolModeAt($Timestamp > 0 ? $Timestamp : time(), $this->SchoolModeEntries());
+    }
+
+    /**
      * Button "Find": looks up an address (OpenStreetMap Nominatim) and writes the coordinates into the
      * location field $Field of the configuration form (HomeLocation or Place2Location).
      * The value is saved with "Apply changes". Returns a message for the user.
@@ -525,6 +587,166 @@ class XploraWatch extends IPSModule
         }
         $this->SendDebug($function, json_encode($data['result'] ?? null), 0);
         return $data['result'] ?? null;
+    }
+
+    /**
+     * Reads the school mode times from the cloud and stores them. Errors only go to the debug output (no instance
+     * status, not every watch model may support it); the next attempt follows after SILENT_TIMES_MAX_AGE.
+     */
+    private function ReadSchoolModeTimes(): bool
+    {
+        $this->WriteAttributeInteger('SilentTimesRead', time());
+        $response = $this->SendDataToParent(json_encode([
+            'DataID' => self::DATA_TO_PARENT,
+            'Buffer' => json_encode(['Function' => 'GetSilentTimes', 'WardID' => $this->ReadPropertyString('WardID')]),
+        ]));
+        $data = json_decode((string) $response, true);
+        if (!is_array($data) || isset($data['error']) || !is_array($data['result'] ?? null)) {
+            $this->SendDebug('GetSilentTimes', is_array($data) ? (string) ($data['error'] ?? 'no result') : 'no response', 0);
+            return false;
+        }
+        $this->SendDebug('GetSilentTimes', json_encode($data['result']), 0);
+        $entries = [];
+        foreach ($data['result'] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            // weekRepeat: 7 flags, first = Sunday
+            $mask = (string) ($item['weekRepeat'] ?? '');
+            $days = [];
+            for ($i = 0; $i < 7; $i++) {
+                if (($mask[$i] ?? '0') === '1') {
+                    $days[] = $i === 0 ? 7 : $i;
+                }
+            }
+            sort($days);
+            $entries[] = [
+                'start'   => max(0, min(1439, (int) ($item['start'] ?? 0))),
+                'end'     => max(0, min(1439, (int) ($item['end'] ?? 0))),
+                'days'    => $days,
+                'enabled' => stripos((string) ($item['status'] ?? ''), 'DISABLE') === false,
+            ];
+        }
+        usort($entries, static fn (array $a, array $b): int => [$a['days'][0] ?? 8, $a['start']] <=> [$b['days'][0] ?? 8, $b['start']]);
+        $this->WriteAttributeString('SilentTimes', json_encode($entries));
+        $this->UpdateSchoolMode();
+        return true;
+    }
+
+    private function SchoolModeEntries(): array
+    {
+        $entries = json_decode($this->ReadAttributeString('SilentTimes'), true);
+        return is_array($entries) ? $entries : [];
+    }
+
+    /** End minute of an entry; 23:59 means up to midnight. */
+    private function SchoolModeEnd(array $entry): int
+    {
+        return $entry['end'] >= 1439 ? 1440 : (int) $entry['end'];
+    }
+
+    private function SchoolModeAt(int $time, array $entries): bool
+    {
+        $minute = (int) date('G', $time) * 60 + (int) date('i', $time);
+        $day = (int) date('N', $time);
+        $previousDay = $day === 1 ? 7 : $day - 1;
+        foreach ($entries as $entry) {
+            if (!$entry['enabled']) {
+                continue;
+            }
+            $start = (int) $entry['start'];
+            $end = $this->SchoolModeEnd($entry);
+            if ($start < $end) {
+                if (in_array($day, $entry['days'], true) && $minute >= $start && $minute < $end) {
+                    return true;
+                }
+            } elseif ($start > $end) {
+                // Over midnight: from start on the configured day until end on the following day
+                if ((in_array($day, $entry['days'], true) && $minute >= $start) || (in_array($previousDay, $entry['days'], true) && $minute < $end)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Next start or end of an enabled entry after $now (0 = none within the next week). */
+    private function NextSchoolModeChange(int $now, array $entries): int
+    {
+        $next = 0;
+        [$year, $month, $day] = array_map('intval', explode('-', date('Y-n-j', $now)));
+        for ($offset = -1; $offset <= 8; $offset++) {
+            $weekday = (int) date('N', mktime(12, 0, 0, $month, $day + $offset, $year));
+            foreach ($entries as $entry) {
+                if (!$entry['enabled'] || !in_array($weekday, $entry['days'], true)) {
+                    continue;
+                }
+                $end = $this->SchoolModeEnd($entry);
+                // An end before the start belongs to the following day
+                $endOffset = $end < (int) $entry['start'] ? 1 : 0;
+                foreach ([[(int) $entry['start'], 0], [$end, $endOffset]] as [$minute, $extra]) {
+                    $time = mktime(0, $minute, 0, $month, $day + $offset + $extra, $year);
+                    if ($time > $now && ($next === 0 || $time < $next)) {
+                        $next = $time;
+                    }
+                }
+            }
+        }
+        return $next;
+    }
+
+    private function MinuteText(int $minute): string
+    {
+        return sprintf('%02d:%02d', intdiv($minute, 60), $minute % 60);
+    }
+
+    /** E.g. "Mon–Thu 07:26–13:00, Fri 07:25–11:16, daily 20:30–23:59". */
+    private function SchoolModeText(array $entries): string
+    {
+        $names = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
+        $entries = array_values(array_filter($entries, static fn (array $e): bool => $e['enabled'] && $e['days'] !== []));
+        // Daily times split at midnight in the app (20:30–23:59 and 00:00–05:30) are shown as one (20:30–05:30)
+        foreach ($entries as $i => $late) {
+            if (count($late['days']) !== 7 || $late['end'] < 1439) {
+                continue;
+            }
+            foreach ($entries as $j => $early) {
+                if ($j !== $i && count($early['days']) === 7 && $early['start'] === 0 && $early['end'] < $late['start']) {
+                    $entries[$i]['end'] = $early['end'];
+                    unset($entries[$j]);
+                    break;
+                }
+            }
+        }
+        $parts = [];
+        foreach ($entries as $entry) {
+            if (!$entry['enabled'] || $entry['days'] === []) {
+                continue;
+            }
+            if (count($entry['days']) === 7) {
+                $daysText = $this->Translate('daily');
+            } else {
+                // Consecutive days as range (Mon–Thu), otherwise listed
+                $groups = [];
+                foreach ($entry['days'] as $d) {
+                    $last = count($groups) - 1;
+                    if ($last >= 0 && end($groups[$last]) === $d - 1) {
+                        $groups[$last][] = $d;
+                    } else {
+                        $groups[] = [$d];
+                    }
+                }
+                $texts = [];
+                foreach ($groups as $group) {
+                    $first = $this->Translate($names[$group[0]]);
+                    $lastName = $this->Translate($names[end($group)]);
+                    $texts[] = count($group) >= 3 ? $first . '–' . $lastName : implode(', ', array_map(fn (int $d): string => $this->Translate($names[$d]), $group));
+                }
+                $daysText = implode(', ', $texts);
+            }
+            $parts[] = $daysText . ' ' . $this->MinuteText((int) $entry['start']) . '–' . $this->MinuteText((int) $entry['end']);
+        }
+        return $parts === [] ? $this->Translate('none') : implode(', ', $parts);
     }
 
     private function SetValueIfChanged(string $ident, $value): void

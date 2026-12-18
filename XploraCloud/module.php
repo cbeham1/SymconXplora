@@ -40,6 +40,9 @@ class XploraCloud extends IPSModule
     private const QUERY_LAST_LOCATE = 'query WatchLastLocate($uid: String!) { watchLastLocate(uid: $uid) {'
         . ' __typename tm lat lng rad country city addr poi battery isCharging isAdjusted locateType step distance isInSafeZone safeZoneLabel batteryTm } }';
     private const QUERY_ASK_LOCATE = 'query AskWatchLocate($uid: String!) { askWatchLocate(uid: $uid) }';
+    /** School mode (silent times) of the watch: start/end in minutes after midnight, weekRepeat = 7 flags starting with Sunday. */
+    private const QUERY_SILENT_TIMES = 'query SilentTimes($uid: String!) { silentTimes(uid: $uid) {'
+        . ' __typename id vendorId start end weekRepeat status } }';
 
     public function Create(): void
     {
@@ -121,7 +124,7 @@ class XploraCloud extends IPSModule
 
     /**
      * Requests of the children. Buffer is a JSON object with the keys
-     * "Function" (GetWards, GetLastLocation, RequestLocation) and "WardID".
+     * "Function" (GetWards, GetLastLocation, RequestLocation, GetSilentTimes) and "WardID".
      * Returns a JSON object with either "result" or "error".
      */
     public function ForwardData($JSONString): string
@@ -146,6 +149,10 @@ class XploraCloud extends IPSModule
                 case 'RequestLocation':
                     $this->CheckWardID($wardID);
                     $result = $this->Query(self::QUERY_ASK_LOCATE, ['uid' => $wardID], 'AskWatchLocate')['askWatchLocate'] ?? null;
+                    break;
+                case 'GetSilentTimes':
+                    $this->CheckWardID($wardID);
+                    $result = (array) ($this->Query(self::QUERY_SILENT_TIMES, ['uid' => $wardID], 'SilentTimes')['silentTimes'] ?? []);
                     break;
                 case 'Overview':
                     // Data of a watch for the overview tile (no cloud request)

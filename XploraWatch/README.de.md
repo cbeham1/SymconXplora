@@ -24,6 +24,7 @@ Zeigt Standort, Adresse, Sicherheitszone, Akku und Ladezustand einer Xplora-Uhr 
 * Optional: Abstand zu Zuhause und „Zu Hause“ (Radius plus Genauigkeit der Ortung, max. 200 m Zuschlag)
 * Optional: **zweiter Ort** (z. B. Schule, Arbeit, 2. Heim) mit eigenem Namen, Standort und Radius – Variablen
   „`<Name>`“ (anwesend/abwesend) und „Abstand zu `<Name>`“; Statuskachel und Verlauf zeigen den Ort mit an
+* **Schulmodus:** Zeiten aus der Xplora-App und „Schulmodus aktiv“ (z. B. für die Anwesenheitserkennung)
 * Optional: fordert eine neue Ortung an, wenn die letzte zu alt ist (kostet etwas Akku der Uhr)
 * **Instanz-Kachel** (HTML-SDK): die Instanz selbst als Kachel – interaktive Karte (Esri, Leaflet von cdnjs), Infos,
   Tagesroute mit Datum und Wiedergabe, Knopf „Ortung anfordern“
@@ -64,6 +65,7 @@ Tipp: Die Instanz „Xplora `<Name>`“ nennen, z. B. „Xplora Lena“ – Kach
 | Zweiter Ort: Name | z. B. Schule, Arbeit, 2. Heim (leer = „Zweiter Ort“) |
 | Zweiter Ort: Standort | Standort des zweiten Orts; leer = kein zweiter Ort |
 | Zweiter Ort: Radius | Meter um den zweiten Ort (Standard 150, plus Genauigkeit der Ortung, max. 200 m Zuschlag) |
+| Schulmodus-Zeiten lesen | liest die Schulmodus-Zeiten aus der Xplora-App: Variablen „Schulmodus aktiv“ und „Schulmodus-Zeiten“ (Standard an) |
 | Statuskachel anlegen | HTML-Box „Statuskachel“ (Standard an) |
 | Instanz als Kachel | Die Instanz selbst kann als Kachel in die Kachel-Visualisierung gezogen werden (HTML-SDK): Karte über die ganze Fläche (Zoom, Karte/Satellit, Zentrieren, Spur von heute), Akku-Ring, Status mit „unterwegs seit“, Abstand zu Hause und zum zweiten Ort, Ortungszeit und -alter, Ortungsart, Genauigkeit, Sicherheitszone, Weg und Zeit außer Haus heute, Adresse, Tagesroute (mit „Verlauf aufzeichnen“) und Knopf „Ortung anfordern“ (fordert eine Ortung an, nach 60 s wird neu abgefragt); passt sich der Kachelgröße an (Standard an) |
 | Tagesroute in der Instanz-Kachel | zeigt die Tagesroute in der Instanz-Kachel (Feld bzw. Bild-in-Bild); aus = nur Knopf „Signalverfolgung“, der den Verlauf in der ganzen Kachel öffnet (Standard an; braucht „Verlauf aufzeichnen“) |
@@ -125,9 +127,15 @@ Drosselung führen (siehe Xplora Cloud).
 | LocateTime | Ortungszeit | Integer | ~UnixTimestamp |
 | Map | Karte | String | ~HTMLBox |
 | History | Verlauf | String | ~HTMLBox |
+| SchoolMode | Schulmodus aktiv | Boolean | |
+| SchoolModeTimes | Schulmodus-Zeiten | String | |
 
 „Zu Hause“ und „Abstand zu Hause“ gibt es nur mit Standort Zuhause, die beiden Variablen des zweiten Orts nur mit
-dessen Standort (sie werden beim Ändern des Namens umbenannt), „Karte“ und „Verlauf“ nur, wenn aktiviert.
+dessen Standort (sie werden beim Ändern des Namens umbenannt), „Karte“, „Verlauf“ und die Schulmodus-Variablen nur, wenn aktiviert.
+
+**Schulmodus (ab 1.35):** Die in der Xplora-App eingestellten Schulmodus-Zeiten werden mit der regulären Abfrage
+höchstens stündlich gelesen. „Schulmodus-Zeiten“ zeigt sie lesbar an (z. B. „Mo–Do 07:30–13:00, Fr 07:30–11:15“),
+„Schulmodus aktiv“ schaltet genau zu Beginn und Ende um (eigener Timer). In dieser Zeit sind viele Uhren nicht im WLAN.
 
 Mit aktiviertem Verlauf registriert das Modul den WebHook `/hook/XploraWatch<InstanzID>` (wird beim Löschen der Instanz
 entfernt). Die Seite antwortet nur mit dem zufälligen Token aus der HTML-Box.
@@ -157,3 +165,13 @@ Durchsage-Schnittstelle v1 für Durchsage-Module (z. B. „Infodurchsagen“). L
 `{"version":1,"source":"Emil","items":[{"topic":"location","text":"Emil ist zu Hause.","severity":0,"reason":""}]}`:
 Aufenthaltsort (Info; bei Ortung älter als 1 h mit Alter) und Akku unter 20 % ohne Laden (1 = Hinweis, unter 10 % 2 = auffällig).
 `$Context` (morning, noon, evening, now) wird nicht ausgewertet. Ob der Ort angesagt wird, entscheidet das Durchsage-Modul.
+
+`bool XPLW_IsSchoolMode(int $InstanzID, int $Zeitstempel);` (ab 1.35)
+Liefert, ob der Schulmodus der Uhr zum Zeitpunkt aktiv ist (0 = jetzt) – z. B. um in einer Anwesenheitslogik eine
+fehlende WLAN-Verbindung der Uhr in dieser Zeit nicht als „weg“ zu werten.
+
+`string XPLW_GetSchoolModeTimes(int $InstanzID);` (ab 1.35)
+Schulmodus-Zeiten als JSON, z. B. `[{"start":"07:30","end":"13:00","days":[1,2,3,4],"enabled":true}]` (1 = Montag … 7 = Sonntag).
+
+`bool XPLW_UpdateSchoolMode(int $InstanzID);` (ab 1.35)
+Setzt „Schulmodus aktiv“ aus den gespeicherten Zeiten neu (läuft automatisch bei jedem Beginn/Ende).

@@ -23,6 +23,7 @@ Shows location, address, safe zone, battery and charging state of one Xplora wat
 * Optional: distance to a home location and "At home" (home radius plus accuracy of the location, max. 200 m)
 * Optional: second place (e.g. school, work, second home) with its own name, location and radius – variables
   "At `<name>`" and "Distance to `<name>`"; status tile and location history show the place as well
+* School mode: times set in the Xplora app and "School mode active" (e.g. for presence detection)
 * Optional: asks the watch for a new location if the last one is too old (costs some battery of the watch)
 * Instance tile (HTML-SDK): the instance itself as tile – interactive map (Esri, Leaflet from cdnjs), information,
   day route with date and replay, button "Request location"
@@ -60,6 +61,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | Second place: name            | e.g. School, Work, Second home (empty = "Second place")                        |
 | Second place: location        | Location of the second place; empty = no second place                          |
 | Second place: radius          | Meters around the second place (default 150, plus accuracy, max. 200 m)        |
+| Read school mode times        | Reads the school mode times of the Xplora app: variables "School mode active" and "School mode times" (default on) |
 | Create status tile            | HTML box "Status tile" for the tile visualization (default on)                 |
 | Instance as tile              | The instance itself can be placed in the tile visualization (HTML-SDK): own tile with map over the whole area, battery ring, status, distance to home and to the second place, location time and age, location type, accuracy, safe zone, address, interactive map (map/satellite, center, track of today), "away since", route and time away today, location history (on big tiles as large panel next to the information with date and replay, otherwise as picture-in-picture; click opens it in the tile) and button "Request location" (requests a location, reads it again after 60 s) (default on) |
 | Show the day route …          | Shows the day route in the instance tile (panel or picture-in-picture); off = only a button "Signal tracking" that opens the history in the whole tile (default on; needs "Record location history") |
@@ -109,9 +111,15 @@ the history in the whole tile, "← Back to live view" goes back). Updates witho
 | LocateTime | Location time    | integer | ~UnixTimestamp |
 | Map        | Map              | string  | ~HTMLBox       |
 | History    | Location history | string  | ~HTMLBox       |
+| SchoolMode | School mode active | boolean |              |
+| SchoolModeTimes | School mode times | string |             |
 
 "At home" and "Distance to home" exist only with a home location, the two variables of the second place only with its
-location (they are renamed when the name changes), "Map" and "Location history" only if enabled.
+location (they are renamed when the name changes), "Map", "Location history" and the school mode variables only if enabled.
+
+School mode (from 1.35): the school mode times set in the Xplora app are read with the regular update, at most hourly.
+"School mode times" shows them readable (e.g. "Mon–Thu 07:30–13:00, Fri 07:30–11:15"), "School mode active" switches
+exactly at start and end (own timer). Many watches are not connected to the WLAN during that time.
 
 With the location history enabled the module registers the WebHook `/hook/XploraWatch<InstanceID>` at the WebHook Control
 (removed again when the instance is deleted). The page only answers with the random token contained in the HTML box.
@@ -138,3 +146,13 @@ Announcement interface v1 for announcement modules (e.g. "Info Announcements"). 
 `{"version":1,"source":"Emil","items":[{"topic":"location","text":"Emil is at home.","severity":0,"reason":""}]}`:
 location (info; with its age if older than 1 h) and battery below 20 % while not charging (1 = notice, below 10 % 2 = alert).
 `$Context` (morning, noon, evening, now) is not evaluated. Whether the location is announced is decided by the announcement module.
+
+`bool XPLW_IsSchoolMode(int $InstanceID, int $Timestamp);` (from 1.35)
+Returns whether the school mode of the watch is active at the given time (0 = now), e.g. to not count a missing WLAN
+connection of the watch as "away" in a presence logic.
+
+`string XPLW_GetSchoolModeTimes(int $InstanceID);` (from 1.35)
+School mode times as JSON, e.g. `[{"start":"07:30","end":"13:00","days":[1,2,3,4],"enabled":true}]` (1 = Monday … 7 = Sunday).
+
+`bool XPLW_UpdateSchoolMode(int $InstanceID);` (from 1.35)
+Sets "School mode active" again from the stored times (runs automatically at every start/end).
