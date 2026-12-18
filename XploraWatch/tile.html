@@ -444,6 +444,7 @@
     };
     controls();
     placeMap();
+    watchSlots();
     drawMap();
     history();
   }
@@ -672,7 +673,15 @@
   };
   // Size changes of the tile: other grid (re-render) or only move map and history over their slots
   function resized() { if (!data || data.empty) { return; } if (wide() !== wideNow) { render(); } else { fitAddress(); placeMap(); placeHistory(); } }
-  if (window.ResizeObserver) { new ResizeObserver(resized).observe(W); } else { window.addEventListener('resize', resized); }
+  // The map and the history lie over slots of the grid: follow size changes of the tile and of the slots themselves
+  // (rows change height e.g. when the font of the visualization has loaded, without the tile changing its size)
+  var RO = window.ResizeObserver ? new ResizeObserver(function () { requestAnimationFrame(resized); }) : null;
+  if (RO) { RO.observe(W); } else { window.addEventListener('resize', resized); }
+  function watchSlots() {
+    if (!RO) { return; }
+    ['smap', 'xhp'].forEach(function (id) { var s = document.getElementById(id); if (s) { RO.observe(s); } });
+  }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { resized(); }); }
   setInterval(function () {
     document.querySelectorAll('.xage').forEach(function (a) { if (data) { a.textContent = age(data.time); } });
     if (pending && pending <= Date.now()) { pending = 0; render(); }
