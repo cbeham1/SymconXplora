@@ -65,29 +65,42 @@
     .bat .xring { max-height: 11em; max-width: 42%; flex: none; }
     .xbat { display: flex; }
   }
-  .xbat > span { color: var(--sub); font-size: max(11px, .78em); }
-  .spark { width: 100%; height: 4.6em; display: block; overflow: visible; }
-  .xbat .kv { display: flex; gap: 1.4em; flex-wrap: wrap; }
+  /* Battery and school mode card measure their own height (only in the big layout, where the rows have fixed shares),
+     so curve, week plan and texts grow and shrink with the card */
+  @container tile (min-height: 420px) and (min-width: 640px) {
+    .bat, .val.big { container: card / size; }
+  }
+  .xbat > span { color: var(--sub); font-size: clamp(11px, 5.5cqh, 16px); font-weight: 600; }
+  .spark { width: 100%; height: clamp(28px, 26cqh, 120px); display: block; overflow: visible; }
+  .xbat .kv { display: flex; column-gap: 1.6em; row-gap: .3em; flex-wrap: wrap; }
   .xbat .kv div { display: flex; flex-direction: column; }
-  .xbat .kv span { color: var(--sub); font-size: max(10px, .74em); }
-  .xbat .kv b { font-size: max(13px, 1.06em); font-weight: 650; white-space: nowrap; }
-  .xbat p { margin: 0; color: var(--sub); font-size: max(11px, .8em); }
+  .xbat .kv span { color: var(--sub); font-size: clamp(11px, 5cqh, 15px); }
+  .xbat .kv b { font-size: clamp(13px, 8cqh, 24px); font-weight: 700; white-space: nowrap; }
+  .xbat p { margin: 0; color: var(--sub); font-size: clamp(12px, 5.5cqh, 16px); line-height: 1.35; }
+  .xbat .ticks { font-size: clamp(10px, 4.5cqh, 14px); }
+  @container card (max-height: 190px) { .spark, .xbat .ticks { display: none; } }
 
   /* Day bar (status card) and week plan (school mode card): only in tiles with room for them */
   .xday, .xweek { display: none; }
   @container tile (min-height: 420px) and (min-width: 640px) {
-    .xday { display: flex; flex-direction: column; gap: .4em; margin-top: auto; padding-top: 1em; }
-    .xweek { display: grid; flex: 1 1 0; min-height: 0; width: 100%; align-content: center; gap: .32em; padding: .5em 0; }
+    .xday { display: flex; flex-direction: column; gap: .5em; margin-top: auto; padding-top: 1em; }
+    .xweek { display: grid; flex: 1 1 0; min-height: 0; width: 100%; align-content: space-evenly; gap: .45em; padding: .6em 0; }
   }
-  .xday .hd { display: flex; justify-content: space-between; color: var(--sub); font-size: max(11px, .78em); }
-  .xday .hd i { font-style: normal; display: inline-flex; align-items: center; gap: .35em; margin-left: .8em; }
-  .xday .hd i::before { content: ''; width: .7em; height: .7em; border-radius: .2em; background: var(--k); }
-  .bar { position: relative; height: .75em; border-radius: .4em; background: var(--track); overflow: hidden; }
-  .bar b { position: absolute; top: 0; bottom: 0; border-radius: .4em; }
-  .bar .now { position: absolute; top: -.15em; bottom: -.15em; width: 2px; background: var(--fg); border-radius: 1px; }
-  .ticks { display: flex; justify-content: space-between; color: var(--sub); font-size: max(10px, .68em); }
-  .xweek .row { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; gap: .5em; color: var(--sub); font-size: max(10px, .74em); }
-  .xweek .row .bar { height: .6em; }
+  .xday .hd { display: flex; justify-content: space-between; align-items: center; color: var(--sub); font-size: max(13px, .95em); }
+  .xday .hd > span:first-child { font-weight: 600; color: var(--fg); }
+  .xday .hd i { font-style: normal; display: inline-flex; align-items: center; gap: .4em; margin-left: 1em; }
+  .xday .hd i::before { content: ''; width: .8em; height: .8em; border-radius: .25em; background: var(--k); }
+  .bar { position: relative; height: 1em; border-radius: .5em; background: var(--track); overflow: hidden; }
+  .xday .bar { height: 1.5em; border-radius: .75em; }
+  .bar b { position: absolute; top: 0; bottom: 0; border-radius: .5em; font-size: inherit; }
+  .bar .now { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--fg); border-radius: 2px; }
+  .ticks { display: flex; justify-content: space-between; color: var(--sub); font-size: max(12px, .85em); }
+  .xweek { gap: clamp(2px, 1.6cqh, 10px); }
+  .xweek .row { display: grid; grid-template-columns: 2.4em 1fr; align-items: center; gap: .6em; color: var(--sub); font-size: clamp(10px, 4.6cqh, 16px); }
+  .xweek .row > span { font-size: inherit; color: inherit; }
+  .xweek .row .bar { height: clamp(5px, 3.4cqh, 18px); }
+  .xweek .ticks { font-size: clamp(9px, 4cqh, 14px); }
+  @container card (max-height: 230px) { .xweek { display: none; } }
   .xweek .row .bar b { background: var(--acc); opacity: .85; }
   .xweek .row.today { color: var(--acc); font-weight: 700; }
   .xweek .row.today .bar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 60%, transparent); }
@@ -96,7 +109,7 @@
   .val { display: flex; align-items: center; gap: .75em; padding: .6em .8em; }
   .val svg { width: 2.3em; height: 2.3em; padding: .5em; border-radius: .8em; flex: none; background: var(--tint); stroke: var(--acc); }
   .val > div:not(.xweek) { display: flex; flex-direction: column; min-width: 0; }
-  .val span { color: var(--sub); font-size: max(10px, .74em); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .val > div:not(.xweek) span { color: var(--sub); font-size: max(11px, .8em); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .val b { font-size: max(13px, 1.06em); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .val i { font-style: normal; font-weight: 400; color: var(--sub); font-size: .8em; }
   .val.big { grid-area: sch; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: .85em 1em; }
