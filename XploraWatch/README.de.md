@@ -65,6 +65,7 @@ Tipp: Die Instanz „Xplora `<Name>`“ nennen, z. B. „Xplora Lena“ – Kach
 | Zweiter Ort: Name | z. B. Schule, Arbeit, 2. Heim (leer = „Zweiter Ort“) |
 | Zweiter Ort: Standort | Standort des zweiten Orts; leer = kein zweiter Ort |
 | Zweiter Ort: Radius | Meter um den zweiten Ort (Standard 150, plus Genauigkeit der Ortung, max. 200 m Zuschlag) |
+| Ansicht der Instanz-Kachel | Karten (Bento-Raster, Standard), Karte als Hintergrund (nur Status, Akku, Schulmodus, Adresse über der Karte) oder Kompakt (ohne Karte). Auch über das Zahnrad in der Kachel umschaltbar – dort zusätzlich Design Wie Visu / Hell / Dunkel; gespeichert in der Instanz (gilt auf allen Geräten) |
 | Knöpfe „Neu starten“ und „Ausschalten“ | Ein/Aus-Knopf oben rechts in der Instanz-Kachel: Auswahl Neu starten / Ausschalten, danach Sicherheitsabfrage (Standard aus). Im Formular gibt es die beiden Befehle immer, ebenfalls mit Rückfrage |
 | Schulmodus-Zeiten lesen | liest die Schulmodus-Zeiten aus der Xplora-App: Variablen „Schulmodus aktiv“ und „Schulmodus-Zeiten“ (Standard an) |
 | Statuskachel anlegen | HTML-Box „Statuskachel“ (Standard an) |

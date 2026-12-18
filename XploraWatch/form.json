@@ -126,6 +126,26 @@
             "caption": "Instance as tile in the tile visualization (map, information, history, button \"Request location\")"
         },
         {
+            "type": "Select",
+            "name": "TileLayout",
+            "caption": "View of the instance tile",
+            "options": [
+                {
+                    "caption": "Cards (bento)",
+                    "value": "bento"
+                },
+                {
+                    "caption": "Map as background",
+                    "value": "map"
+                },
+                {
+                    "caption": "Compact (without map)",
+                    "value": "compact"
+                }
+            ],
+            "width": "400px"
+        },
+        {
             "type": "CheckBox",
             "name": "PowerButtons",
             "caption": "Buttons \"Restart\" and \"Switch off\" in the instance tile (with confirmation)"

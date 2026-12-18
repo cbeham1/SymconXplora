@@ -46,7 +46,8 @@
           background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); white-space: nowrap; }
   .pill svg { width: 1.2em; height: 1.2em; }
   .pill.pri { background: var(--acc); color: var(--onacc); border-color: transparent; box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--acc) 75%, transparent); }
-  .pill.ico { padding: .6em; margin-left: auto; }
+  .pill.ico { padding: .6em; }
+  .acts .sp { flex: 1; }
   .pill:disabled { opacity: .6; cursor: default; }
   @container tile (max-width: 420px) { .pill:not(.ico) span { display: none; } .pill:not(.ico) { padding: .6em; } }
 
@@ -78,7 +79,6 @@
   #xmap .leaflet-control-attribution a { color: var(--sub); }
   #xmap .leaflet-bar { border: 0; border-radius: 12px; overflow: hidden; }
   #xmap .leaflet-bar a { background: var(--box); color: var(--fg); border-color: var(--line); backdrop-filter: blur(8px); }
-  .xdark { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6); }
   .leaflet-xtrack-pane path { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(0, 0, 0, .9)); }
   .xpin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .5); position: relative; }
   .xpin::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: xpulse 2.4s ease-out infinite; }
@@ -100,6 +100,39 @@
   #xw.full #xg, #xw.full #xmap, #xw.full #xctl { visibility: hidden; }
 
   #xe { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--sub); }
+
+  /* View "Map": the map fills the whole tile, the cards float as glass at the bottom */
+  #xw.L-map #smap, #xw.L-compact #smap { display: none; }
+  #xw.L-map #xmap { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border: 0; border-radius: 0; }
+  #xw.L-map #xg { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "space space" "stat stat" "bat sch"; }
+  #xg > .space { display: none; grid-area: space; }
+  #xw.L-map #xg > .space { display: block; visibility: hidden; pointer-events: none; }
+  /* On the map only the essentials: status, battery, school mode, address */
+  #xw.L-map #xg > .val:not(.big):not(.wide) { display: none; }
+  #xw.L-map #xg > .cell { background: var(--box); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 8px 24px -10px var(--shadow); }
+  #xw.L-map #xg > .stat { background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 22%, var(--box)), var(--box) 70%); }
+  #xw.L-map #xg > .val.son { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 30%, var(--box)), var(--box) 80%); }
+  #xw.L-map .bat { min-height: 7.5em; }
+  #xw.L-map #xg { pointer-events: none; z-index: 6; }
+  #xw.L-map #xctl { z-index: 8; }
+  #xw.L-map #xg > * { pointer-events: auto; }
+  /* View "Compact": no map, status and values fill the tile */
+  #xw.L-compact #xmap, #xw.L-compact #xctl { display: none !important; }
+  #xw.L-compact #xg { grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "stat stat" "bat sch"; }
+  @container tile (min-width: 640px) {
+    #xw.L-map #xg { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "space space space space" "stat stat bat sch"; }
+    #xw.L-compact #xg { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "stat stat bat sch"; }
+  }
+  /* Dark map tiles in the dark design (switchable without reloading the map) */
+  #xw.vd .xosm { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6); }
+
+  /* Tile settings (gear) */
+  #xdlg .opt { display: flex; flex-direction: column; gap: 8px; }
+  #xdlg .opt > span { color: var(--sub); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  #xdlg .segs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #xdlg .segs button { flex-direction: column; justify-content: center; gap: 6px; padding: 12px 6px; font-size: 12px; text-align: center; }
+  #xdlg .segs button svg { width: 26px; height: 26px; stroke: currentColor; }
+  #xdlg .segs button.on { border-color: var(--acc); background: var(--tint); color: var(--acc); }
 
   /* Restart / switch off: menu and confirmation over the tile */
   #xdlg { position: absolute; inset: 0; z-index: 1100; display: none; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 55%, transparent);
@@ -159,7 +192,14 @@
     locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/>',
     power: '<path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/>',
-    restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'
+    restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    bento: '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
+    mapv: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    compact: '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="8" height="6" rx="2"/><rect x="13" y="14" width="8" height="6" rx="2"/>',
+    auto: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
   };
   function color(n) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(n).replace(/[^0-9a-f]/gi, '');
@@ -183,12 +223,20 @@
   function len(m) { return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', T.dec || ',') + ' km'; }
   function dauer(s) { var m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + ('0' + m % 60).slice(-2) + ' min' : m + ' min'; }
 
-  // Design: colors passed by the tile visualization, otherwise device setting
-  var cb = color('--card-color'), cf = color('--content-color');
-  dark = THEME === 1 || (THEME === 0 && (cb ? lum(cb) < (cf ? lum(cf) : 128) : !matchMedia('(prefers-color-scheme: light)').matches));
-  W.className = dark ? 'vd' : 'vl';
-  if (THEME === 0 && cb) { W.style.setProperty('--bg', '#' + cb); }
-  if (THEME === 0 && cf) { W.style.setProperty('--fg', '#' + cf); }
+  // Design: 0 = like the visualization (colors passed by it, otherwise device setting), 1 = dark, 2 = light.
+  // View: bento (cards), map (map as background), compact (no map). Both come with the data and can be changed with the gear.
+  var cb = color('--card-color'), cf = color('--content-color'), style = { layout: 'bento', theme: THEME };
+  function applyStyle(layout, theme) {
+    style = { layout: ['bento', 'map', 'compact'].indexOf(layout) >= 0 ? layout : 'bento', theme: [0, 1, 2].indexOf(theme) >= 0 ? theme : 0 };
+    dark = style.theme === 1 || (style.theme === 0 && (cb ? lum(cb) < (cf ? lum(cf) : 128) : !matchMedia('(prefers-color-scheme: light)').matches));
+    W.classList.remove('vd', 'vl', 'L-bento', 'L-map', 'L-compact');
+    W.classList.add(dark ? 'vd' : 'vl', 'L-' + style.layout);
+    W.style.setProperty('--bg', style.theme === 0 && cb ? '#' + cb : '');
+    W.style.setProperty('--fg', style.theme === 0 && cf ? '#' + cf : '');
+    if (!W.style.getPropertyValue('--bg')) { W.style.removeProperty('--bg'); }
+    if (!W.style.getPropertyValue('--fg')) { W.style.removeProperty('--fg'); }
+  }
+  applyStyle('bento', THEME);
   W.style.setProperty('--mt', Math.max(8, px('margintop', 12)) + 'px');
   W.style.setProperty('--ms', Math.max(10, px('marginside', 12)) + 'px');
   W.style.setProperty('--mb', Math.max(8, px('marginbottom', 12)) + 'px');
@@ -240,6 +288,7 @@
     }
     if (e) { e.remove(); }
     M.style.display = CTL.style.display = '';
+    if (!render.preview) { applyStyle(d.layout, d.theme === undefined ? THEME : d.theme); }
     var s = stats(d), busy = pending > Date.now(), sub = d.sub;
     if (s.since) { sub = (sub ? sub + ' · ' : '') + (d.atHome ? T.homeSince : T.awaySince).replace('%s', hm(s.since)); }
     wideNow = wide();
@@ -249,11 +298,12 @@
     var vals = d.values.slice(), school = null;
     for (var k = 0; k < vals.length; k++) { if (vals[k][0] === 'school') { school = vals.splice(k, 1)[0]; break; } }
     var bigV = school || vals.shift();
-    var h = '<div class="cell slot" id="smap" style="grid-area:map"></div>'
+    var h = '<div class="space"></div><div class="cell slot" id="smap" style="grid-area:map"></div>'
       + '<div class="cell stat"><div><div class="lbl"><span class="dot"></span>' + esc(d.name) + '</div><div class="xs">' + esc(d.status) + '</div>'
       + (sub ? '<div class="xu">' + esc(sub) + '</div>' : '') + '</div><div class="acts">'
       + '<button class="pill pri" id="xbtn"' + (busy ? ' disabled' : '') + '>' + icon('locate') + '<span>' + esc(busy ? T.pending : T.locate) + '</span></button>'
       + (d.history && !wideNow ? '<button class="pill" id="xtrk">' + icon('route') + '<span>' + esc(T.tracking) + '</span></button>' : '')
+      + '<span class="sp"></span><button class="pill ico" id="bset" title="' + esc(T.settings) + '">' + icon('gear') + '</button>'
       + (d.power ? '<button class="pill ico" id="bpwr" title="' + esc(T.power) + '">' + icon('power') + '</button>' : '')
       + '</div></div>'
       + '<div class="cell bat">' + ring(d.battery, d.charging) + '</div>'
@@ -272,6 +322,7 @@
 
     if (document.getElementById('xtrk')) { document.getElementById('xtrk').onclick = function () { mode(true); }; }
     if (document.getElementById('bpwr')) { document.getElementById('bpwr').onclick = powerMenu; }
+    document.getElementById('bset').onclick = settings;
     document.getElementById('xbtn').onclick = function () {
       pending = Date.now() + 120000;
       this.disabled = true;
@@ -327,10 +378,15 @@
   }
   function placeMap() {
     var slot = document.getElementById('smap');
-    if (!slot) { return; }
-    var r = over(M, slot), o = W.getBoundingClientRect();
-    CTL.style.top = (r.top - o.top + 10) + 'px';
-    CTL.style.right = (o.right - r.right + 10) + 'px';
+    if (style.layout === 'map') {
+      // Map over the whole tile (CSS), buttons in the top right corner below the tile name
+      CTL.style.top = px('margintop', 12) + 'px';
+      CTL.style.right = px('marginside', 12) + 'px';
+    } else if (style.layout === 'bento' && slot) {
+      var r = over(M, slot), o = W.getBoundingClientRect();
+      CTL.style.top = (r.top - o.top + 10) + 'px';
+      CTL.style.right = (o.right - r.right + 10) + 'px';
+    }
     if (map) { map.invalidateSize(); }
   }
 
@@ -346,7 +402,7 @@
     if (!map) {
       map = L.map('xmap', { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.5 }).setView([d.lat, d.lng], 16);
       // OpenStreetMap: shows houses everywhere (the Esri street map has no buildings in Austria); in the dark design darkened by a CSS filter
-      layers.base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: dark ? 'xdark' : '', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' });
+      layers.base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'xosm', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' });
       layers.ref = L.layerGroup();
       layers.img = L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
       layers.lbl = L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
@@ -373,7 +429,7 @@
   }
 
   // History of the instance (WebHook page): own card on big tiles, otherwise full view of the tile via "Signal tracking"
-  function wide() { return !!(data && data.history && data.route) && W.clientWidth >= 1000 && W.clientHeight >= 520; }
+  function wide() { return style.layout === 'bento' && !!(data && data.history && data.route) && W.clientWidth >= 1000 && W.clientHeight >= 520; }
   function history() {
     if (!data.history) { H.style.display = 'none'; return; }
     var src = data.history + '&embed=1&th=' + (dark ? 'dark' : 'light'), f = H.querySelector('iframe');
@@ -415,6 +471,7 @@
     document.getElementById('dreb').onclick = function () { confirmPower('Reboot'); };
     document.getElementById('dsht').onclick = function () { confirmPower('Shutdown'); };
     document.getElementById('dcan').onclick = closeDlg;
+    D.onclick = function (e) { if (e.target === D) { closeDlg(); } };
     D.classList.add('open');
   }
   function confirmPower(action) {
@@ -432,6 +489,49 @@
     };
     D.classList.add('open');
   }
+  // Gear: view and design, shown live; "Done" stores them in the instance, closing without "Done" restores the old state
+  function settings() {
+    var before = { layout: style.layout, theme: style.theme }, cur = { layout: style.layout, theme: style.theme };
+    render.preview = true;
+    function seg(key, items) {
+      return '<div class="segs">' + items.map(function (it) {
+        return '<button data-k="' + key + '" data-v="' + it[0] + '"' + (cur[key] === it[0] ? ' class="on"' : '') + '>' + icon(it[1]) + esc(it[2]) + '</button>';
+      }).join('') + '</div>';
+    }
+    function draw() {
+      DC.innerHTML = '<h3>' + icon('gear') + esc(T.settings) + '</h3>'
+        + '<div class="opt"><span>' + esc(T.view) + '</span>' + seg('layout', [['bento', 'bento', T.bento], ['map', 'mapv', T.mapView], ['compact', 'compact', T.compact]]) + '</div>'
+        + '<div class="opt"><span>' + esc(T.design) + '</span>' + seg('theme', [[0, 'auto', T.auto], [2, 'sun', T.light], [1, 'moon', T.dark]]) + '</div>'
+        + '<div class="acts row"><button id="dcan">' + esc(T.cancel) + '</button><button id="dok" class="go">' + esc(T.done) + '</button></div>';
+      DC.querySelectorAll('.segs button').forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+          cur[k] = k === 'theme' ? parseInt(v, 10) : v;
+          applyStyle(cur.layout, cur.theme);
+          render();
+          draw();
+        };
+      });
+      document.getElementById('dcan').onclick = cancel;
+      document.getElementById('dok').onclick = function () {
+        render.preview = false;
+        closeDlg();
+        data.layout = cur.layout;
+        data.theme = cur.theme;
+        if (cur.layout !== before.layout || cur.theme !== before.theme) { requestAction('TileStyle', JSON.stringify(cur)); }
+      };
+    }
+    function cancel() {
+      render.preview = false;
+      closeDlg();
+      applyStyle(before.layout, before.theme);
+      render();
+    }
+    D.onclick = function (e) { if (e.target === D) { cancel(); } };
+    draw();
+    D.classList.add('open');
+  }
+
   function toast(text, ok) {
     var t = document.getElementById('xtoast');
     t.textContent = text;

@@ -61,6 +61,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | Second place: name            | e.g. School, Work, Second home (empty = "Second place")                        |
 | Second place: location        | Location of the second place; empty = no second place                          |
 | Second place: radius          | Meters around the second place (default 150, plus accuracy, max. 200 m)        |
+| View of the instance tile     | Cards (bento grid, default), map as background (only status, battery, school mode, address over the map) or compact (without map). Also switchable with the gear in the tile, together with the design like visualization / light / dark; stored in the instance (same on all devices) |
 | Buttons "Restart" / "Switch off" | Power button at the top right of the instance tile: choose restart or switch off, then confirm (default off). The form always has both commands, also with confirmation |
 | Read school mode times        | Reads the school mode times of the Xplora app: variables "School mode active" and "School mode times" (default on) |
 | Create status tile            | HTML box "Status tile" for the tile visualization (default on)                 |

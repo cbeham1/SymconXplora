@@ -73,6 +73,8 @@ class XploraWatch extends IPSModule
         $this->RegisterAttributeInteger('SilentTimesRead', 0);
         // Buttons "Restart" and "Switch off" in the instance tile (with confirmation), off by default
         $this->RegisterPropertyBoolean('PowerButtons', false);
+        // Layout of the instance tile: bento (cards), map (map as background), compact (no map); changeable via the gear in the tile
+        $this->RegisterPropertyString('TileLayout', 'bento');
 
         $this->RegisterTimer('Update', 0, 'XPLW_Update($_IPS[\'TARGET\']);');
         $this->RegisterTimer('SchoolMode', 0, 'XPLW_UpdateSchoolMode($_IPS[\'TARGET\']);');
@@ -186,6 +188,20 @@ class XploraWatch extends IPSModule
                     $this->SetTimerInterval('Update', self::LOCATE_UPDATE_DELAY * 1000);
                 }
                 break;
+            case 'TileStyle':
+                // Gear in the instance tile: layout and design are stored as properties (same on all devices, visible in the form)
+                $style = json_decode((string) $Value, true);
+                if (!is_array($style)) {
+                    throw new Exception('Invalid tile style');
+                }
+                $layout = in_array($style['layout'] ?? '', ['bento', 'map', 'compact'], true) ? (string) $style['layout'] : 'bento';
+                $theme = in_array($style['theme'] ?? -1, [0, 1, 2], true) ? (int) $style['theme'] : 0;
+                if ($layout !== $this->ReadPropertyString('TileLayout') || $theme !== $this->ReadPropertyInteger('TileTheme')) {
+                    IPS_SetProperty($this->InstanceID, 'TileLayout', $layout);
+                    IPS_SetProperty($this->InstanceID, 'TileTheme', $theme);
+                    IPS_ApplyChanges($this->InstanceID);
+                }
+                break;
             case 'Reboot':
             case 'Shutdown':
                 // The tile asks for confirmation; the buttons must be enabled in the instance
@@ -245,6 +261,16 @@ class XploraWatch extends IPSModule
             'shutdownText'=> $this->Translate('The watch of %s will be switched off. It can then neither be located nor called and can only be switched on again at the watch itself.'),
             'cancel'      => $this->Translate('Cancel'),
             'sending'     => $this->Translate('Sending …'),
+            'settings'    => $this->Translate('Tile settings'),
+            'view'        => $this->Translate('View'),
+            'bento'       => $this->Translate('Cards'),
+            'mapView'     => $this->Translate('Map'),
+            'compact'     => $this->Translate('Compact'),
+            'design'      => $this->Translate('Design'),
+            'auto'        => $this->Translate('Like visualization'),
+            'light'       => $this->Translate('Light'),
+            'dark'        => $this->Translate('Dark'),
+            'done'        => $this->Translate('Done'),
         ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
         $initial = json_encode($this->InstanceTileMessage(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         return strtr((string) file_get_contents(__DIR__ . '/tile.html'), [
@@ -1262,6 +1288,8 @@ class XploraWatch extends IPSModule
             'route'    => $this->ReadPropertyBoolean('TileRoute'),
             // Buttons "Restart" / "Switch off" (with confirmation in the tile)
             'power'    => $this->ReadPropertyBoolean('PowerButtons'),
+            'layout'   => $this->ReadPropertyString('TileLayout'),
+            'theme'    => $this->ReadPropertyInteger('TileTheme'),
         ];
     }
 
