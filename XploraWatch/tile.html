@@ -39,6 +39,7 @@
           background: linear-gradient(135deg, color-mix(in srgb, var(--sc) 20%, var(--cell)), var(--cell) 70%); }
   /* Satellite picture of the current place behind the status card, faded towards the text */
   .stat.photo { background:
+      linear-gradient(0deg, color-mix(in srgb, var(--cell) 88%, transparent) 0%, color-mix(in srgb, var(--cell) 55%, transparent) 45%, transparent 70%),
       linear-gradient(100deg, color-mix(in srgb, var(--cell) 92%, transparent) 0%, color-mix(in srgb, var(--cell) 72%, transparent) 40%, color-mix(in srgb, var(--cell) 10%, transparent) 100%),
       var(--img) center / cover no-repeat, var(--cell); }
   .stat.photo::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
