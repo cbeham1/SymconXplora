@@ -57,11 +57,31 @@
   /* Battery card */
   .bat { grid-area: bat; display: flex; align-items: center; justify-content: center; padding: .5em; }
   .xring { height: 100%; max-height: 9em; width: auto; max-width: 100%; aspect-ratio: 1; }
+  @container tile (min-height: 420px) and (min-width: 640px) { .xring { max-height: 15em; } }
+
+  /* Day bar (status card) and week plan (school mode card): only in tiles with room for them */
+  .xday, .xweek { display: none; }
+  @container tile (min-height: 420px) and (min-width: 640px) {
+    .xday { display: flex; flex-direction: column; gap: .4em; margin-top: auto; padding-top: 1em; }
+    .xweek { display: grid; flex: 1 1 0; min-height: 0; width: 100%; align-content: center; gap: .32em; padding: .5em 0; }
+  }
+  .xday .hd { display: flex; justify-content: space-between; color: var(--sub); font-size: max(11px, .78em); }
+  .xday .hd i { font-style: normal; display: inline-flex; align-items: center; gap: .35em; margin-left: .8em; }
+  .xday .hd i::before { content: ''; width: .7em; height: .7em; border-radius: .2em; background: var(--k); }
+  .bar { position: relative; height: .75em; border-radius: .4em; background: var(--track); overflow: hidden; }
+  .bar b { position: absolute; top: 0; bottom: 0; border-radius: .4em; }
+  .bar .now { position: absolute; top: -.15em; bottom: -.15em; width: 2px; background: var(--fg); border-radius: 1px; }
+  .ticks { display: flex; justify-content: space-between; color: var(--sub); font-size: max(10px, .68em); }
+  .xweek .row { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; gap: .5em; color: var(--sub); font-size: max(10px, .74em); }
+  .xweek .row .bar { height: .6em; }
+  .xweek .row .bar b { background: var(--acc); opacity: .85; }
+  .xweek .row.today { color: var(--acc); font-weight: 700; }
+  .xweek .row.today .bar { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 60%, transparent); }
 
   /* Value cards: icon chip, caption, value; the big variant fills the school mode spot */
   .val { display: flex; align-items: center; gap: .75em; padding: .6em .8em; }
   .val svg { width: 2.3em; height: 2.3em; padding: .5em; border-radius: .8em; flex: none; background: var(--tint); stroke: var(--acc); }
-  .val div { display: flex; flex-direction: column; min-width: 0; }
+  .val > div:not(.xweek) { display: flex; flex-direction: column; min-width: 0; }
   .val span { color: var(--sub); font-size: max(10px, .74em); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .val b { font-size: max(13px, 1.06em); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .val i { font-style: normal; font-weight: 400; color: var(--sub); font-size: .8em; }
@@ -275,8 +295,41 @@
       + '<text x="50" y="69" text-anchor="middle" fill="var(--sub)" font-size="10">' + (charging ? '⚡ ' + esc(T.charging) : esc(T.battery)) + '</text></svg>';
   }
 
-  function val(v, cls, extra) {
-    return '<div class="cell val' + (cls ? ' ' + cls : '') + '">' + icon(v[0]) + '<div><span>' + esc(v[1]) + '</span><b>' + esc(v[2]) + (extra || '') + '</b></div></div>';
+  function val(v, cls, extra, inner) {
+    return '<div class="cell val' + (cls ? ' ' + cls : '') + '">' + icon(v[0]) + (inner || '') + '<div><span>' + esc(v[1]) + '</span><b>' + esc(v[2]) + (extra || '') + '</b></div></div>';
+  }
+
+  function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+  function seg(a, b, color) { return '<b style="left:' + (a / 14.4).toFixed(2) + '%;width:' + ((b - a) / 14.4).toFixed(2) + '%' + (color ? ';background:' + color : '') + '"></b>'; }
+  var TICKS = '<div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
+
+  // Today at home / away as bar from midnight to now (from the recorded locations)
+  var HOMEC = '#2ecc71', AWAYC = '#f5a623';
+  function dayBar(d) {
+    if (!d.home || d.atHome === null || !d.points.length) { return ''; }
+    var midnight = new Date().setHours(0, 0, 0, 0) / 1000, now = Date.now() / 1000, p = d.points, h = '', st = null, from = midnight;
+    function out(q) { return dist(q[1], q[2], d.home[0], d.home[1]) > d.radius + Math.min(q[3] || 0, 200); }
+    function add(to) { if (st !== null && to > from) { h += seg((from - midnight) / 60, (to - midnight) / 60, st ? AWAYC : HOMEC); } }
+    for (var i = 0; i < p.length; i++) {
+      if (p[i][0] <= midnight) { st = out(p[i]); continue; }
+      add(p[i][0]);
+      from = p[i][0];
+      st = out(p[i]);
+    }
+    add(now);
+    if (!h) { return ''; }
+    return '<div class="xday"><div class="hd"><span>' + esc(T.today) + '</span><span><i style="--k:' + HOMEC + '">' + esc(T.atHome) + '</i><i style="--k:' + AWAYC + '">' + esc(T.onTheWay) + '</i></span></div>'
+      + '<div class="bar">' + h + '<span class="now" style="left:' + (nowMin() / 14.4).toFixed(2) + '%"></span></div>' + TICKS + '</div>';
+  }
+
+  // School mode week plan: Monday to Sunday, today highlighted with a marker for now
+  function weekPlan(plan) {
+    if (!plan || !plan.length) { return ''; }
+    return '<div class="xweek">' + plan.map(function (day) {
+      return '<div class="row' + (day[1] ? ' today' : '') + '"><span>' + esc(day[0]) + '</span><div class="bar">'
+        + day[2].map(function (r) { return seg(r[0], r[1]); }).join('')
+        + (day[1] ? '<span class="now" style="left:' + (nowMin() / 14.4).toFixed(2) + '%"></span>' : '') + '</div></div>';
+    }).join('') + '<div class="row"><span></span>' + TICKS + '</div></div>';
   }
 
   function render() {
@@ -304,14 +357,14 @@
     var h = '<div class="space"></div><div class="cell slot" id="smap" style="grid-area:map"></div>'
       + '<div class="cell stat"><div><div class="lbl"><span class="dot"></span>' + esc(d.name) + '</div><div class="xs">' + esc(d.status) + '</div>'
       + (sub ? '<div class="xu">' + esc(sub) + '</div>' : '')
-      + (d.address ? '<div class="xa">' + icon('pin') + '<span>' + esc(d.address) + '</span></div>' : '') + '</div><div class="acts">'
+      + (d.address ? '<div class="xa">' + icon('pin') + '<span>' + esc(d.address) + '</span></div>' : '') + '</div>' + dayBar(d) + '<div class="acts">'
       + '<button class="pill pri" id="xbtn"' + (busy ? ' disabled' : '') + '>' + icon('locate') + '<span>' + esc(busy ? T.pending : T.locate) + '</span></button>'
       + (d.history && !wideNow ? '<button class="pill" id="xtrk">' + icon('route') + '<span>' + esc(T.tracking) + '</span></button>' : '')
       + '<span class="sp"></span><button class="pill ico" id="bset" title="' + esc(T.settings) + '">' + icon('gear') + '</button>'
       + (d.power ? '<button class="pill ico" id="bpwr" title="' + esc(T.power) + '">' + icon('power') + '</button>' : '')
       + '</div></div>'
       + '<div class="cell bat">' + ring(d.battery, d.charging) + '</div>'
-      + (bigV ? val(bigV, 'big' + (bigV[3] === 'on' ? ' son' : ''), bigV[3] === 'age' ? ' <i class="xage">' + esc(age(d.time)) + '</i>' : '') : '<div class="cell" style="grid-area:sch"></div>')
+      + (bigV ? val(bigV, 'big' + (bigV[3] === 'on' ? ' son' : ''), bigV[3] === 'age' ? ' <i class="xage">' + esc(age(d.time)) + '</i>' : '', bigV[0] === 'school' ? weekPlan(bigV[4]) : '') : '<div class="cell" style="grid-area:sch"></div>')
       + (wideNow ? '<div class="cell slot" id="xhp" style="grid-area:hist"></div>' : '');
     var n = 0;
     vals.forEach(function (v) { h += val(v, n++ >= 4 ? 'opt' : '', v[3] === 'age' ? ' <i class="xage">' + esc(age(d.time)) + '</i>' : ''); });

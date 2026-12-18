@@ -249,6 +249,9 @@ class XploraWatch extends IPSModule
             'route'       => $this->Translate('Route today'),
             'away'        => $this->Translate('Away from home today'),
             'locs'        => $this->Translate('%d locations'),
+            'today'       => $this->Translate('Today'),
+            'atHome'      => $this->Translate('At home'),
+            'onTheWay'    => $this->Translate('On the way'),
             'power'       => $this->Translate('Restart or switch off'),
             'powerHint'   => $this->Translate('What should happen with the watch of %s?'),
             'reboot'      => $this->Translate('Restart'),
@@ -1310,10 +1313,44 @@ class XploraWatch extends IPSModule
             $names = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
             $when = date('Ymd', $next) === date('Ymd', $now) ? date('H:i', $next) : $this->Translate($names[(int) date('N', $next)]) . ' ' . date('H:i', $next);
         }
+        $plan = $this->SchoolModeWeek($entries);
         if ($this->SchoolModeAt($now, $entries)) {
-            return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('active until %s'), $when) : $this->Translate('active'), 'on'];
+            return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('active until %s'), $when) : $this->Translate('active'), 'on', $plan];
         }
-        return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('off · from %s'), $when) : $this->Translate('off')];
+        return ['school', $this->Translate('School mode'), $when !== '' ? sprintf($this->Translate('off · from %s'), $when) : $this->Translate('off'), '', $plan];
+    }
+
+    /**
+     * Week plan of the school mode for the tile: day short name, today flag and the times of the day
+     * as [start, end] in minutes (Monday first; times over midnight are split onto both days).
+     */
+    private function SchoolModeWeek(array $entries): array
+    {
+        $ranges = array_fill(1, 7, []);
+        foreach ($entries as $entry) {
+            $start = (int) $entry['start'];
+            $end = $this->SchoolModeEnd($entry);
+            foreach ($entry['days'] as $day) {
+                $day = (int) $day;
+                if ($day < 1 || $day > 7) {
+                    continue;
+                }
+                if ($end > $start) {
+                    $ranges[$day][] = [$start, $end];
+                } else {
+                    $ranges[$day][] = [$start, 1440];
+                    $ranges[$day % 7 + 1][] = [0, $end];
+                }
+            }
+        }
+        $names = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
+        $today = (int) date('N');
+        $week = [];
+        foreach ($ranges as $day => $list) {
+            usort($list, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+            $week[] = [$this->Translate($names[$day]), $day === $today, $list];
+        }
+        return $week;
     }
 
     /** The cloud instance shows the overview tile of all watches. */
