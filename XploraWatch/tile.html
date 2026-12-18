@@ -40,7 +40,7 @@
   .stat .lbl { display: flex; align-items: center; gap: .45em; color: var(--sub); font-size: .8em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
   .stat .dot { width: .6em; height: .6em; border-radius: 50%; background: var(--sc); box-shadow: 0 0 0 .25em color-mix(in srgb, var(--sc) 25%, transparent); }
   .xs { font-weight: 700; font-size: 1.55em; line-height: 1.15; color: var(--sc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .xu { color: var(--fg); font-size: max(12px, 1em); margin-top: .25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+  .xu { color: var(--fg); font-size: max(12px, 1em); margin-top: .25em; overflow: hidden; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .xa { display: flex; gap: .45em; align-items: flex-start; margin-top: .7em; color: var(--sub); font-size: max(12px, .92em); line-height: 1.35; }
   .xa svg { width: 1.15em; height: 1.15em; flex: none; margin-top: .1em; stroke: var(--acc); }
   .xa span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
