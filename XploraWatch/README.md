@@ -61,6 +61,7 @@ Best via the Xplora Configurator. Manually: "Add instance" → "Xplora Watch" an
 | Second place: name            | e.g. School, Work, Second home (empty = "Second place")                        |
 | Second place: location        | Location of the second place; empty = no second place                          |
 | Second place: radius          | Meters around the second place (default 150, plus accuracy, max. 200 m)        |
+| Third place: name, location, radius | Like the second place, e.g. work or school (status turquoise)            |
 | View of the instance tile     | Cards (bento grid, default), map as background (only status, battery, school mode, address over the map) or compact (without map). Also switchable with the gear in the tile, together with the design like visualization / light / dark; stored in the instance (same on all devices) |
 | Buttons "Restart" / "Switch off" | Power button at the top right of the instance tile: choose restart or switch off, then confirm (default off). The form always has both commands, also with confirmation |
 | Read school mode times        | Reads the school mode times of the Xplora app: variables "School mode active" and "School mode times" (default on) |
@@ -103,6 +104,8 @@ the history in the whole tile, "← Back to live view" goes back). Updates witho
 | Distance   | Distance to home | float   | XPL.Kilometer  |
 | AtPlace2   | At `<name>`        | boolean | ~Presence      |
 | DistancePlace2 | Distance to `<name>` | float | XPL.Kilometer |
+| AtPlace3   | At `<name>`        | boolean | ~Presence      |
+| DistancePlace3 | Distance to `<name>` | float | XPL.Kilometer |
 | InSafeZone | In safe zone     | boolean |                |
 | SafeZone   | Safe zone        | string  |                |
 | Address    | Address          | string  |                |

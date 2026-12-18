@@ -106,7 +106,7 @@ setLayer(layer);
 const gStrecke = L.layerGroup().addTo(map), gPlay = L.layerGroup().addTo(map);
 if (D.home) L.marker(D.home,{icon:L.divIcon({className:'home',html:'🏠',iconSize:[24,24]}),interactive:false}).addTo(map);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-if (D.place2) L.marker(D.place2.pos,{icon:L.divIcon({className:'home',html:'📍',iconSize:[24,24]})}).bindTooltip(esc(D.place2.name)).addTo(map);
+[D.place2, D.place3].forEach(pl => { if (pl) L.marker(pl.pos,{icon:L.divIcon({className:'home',html:'📍',iconSize:[24,24]})}).bindTooltip(esc(pl.name)).addTo(map); });
 let mover = null, trail = null;
 
 // Track color: the same bright yellow as on the map of the instance tile
@@ -184,8 +184,8 @@ function statistik(){
     if (i<pts.length && dist(pts[s][1],pts[s][2],pts[i][1],pts[i][2])<=150) continue;
     const a=pts[s],b=pts[i-1]; if (b[0]-a[0]>=600){
       const hz = D.home && dist(a[1],a[2],D.home[0],D.home[1])<=r(a);
-      const p2 = !hz && D.place2 && dist(a[1],a[2],D.place2.pos[0],D.place2.pos[1])<=D.place2.radius+Math.min(a[3]||0,200);
-      st.push(hm(a[0])+'–'+hm(b[0])+' '+(hz?T.atHome:(p2?esc(D.place2.name):(D.home?T.fromHome.replace('%s',len(dist(a[1],a[2],D.home[0],D.home[1]))):T.stay)))); }
+      const p2 = hz ? null : [D.place2, D.place3].find(pl => pl && dist(a[1],a[2],pl.pos[0],pl.pos[1])<=pl.radius+Math.min(a[3]||0,200));
+      st.push(hm(a[0])+'–'+hm(b[0])+' '+(hz?T.atHome:(p2?esc(p2.name):(D.home?T.fromHome.replace('%s',len(dist(a[1],a[2],D.home[0],D.home[1]))):T.stay)))); }
     s=i; }
   el.innerHTML='<div class="st"><span>'+T.distance+'</span><b>'+len(m)+'</b></div>'
     +(D.home?'<div class="st"><span>'+T.away+'</span><b>'+dauer(weg)+'</b></div>':'')

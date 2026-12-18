@@ -518,7 +518,9 @@
       track.forEach(function (q) { L.circleMarker(q, L.extend({ radius: 3.5, color: '#fff', weight: 1.5, fillColor: TRACK, fillOpacity: 1 }, o)).addTo(live); });
     }
     if (d.home) { L.marker(d.home, { icon: L.divIcon({ className: 'xico', html: '🏠', iconSize: [24, 24] }), interactive: false }).addTo(live); }
-    if (d.place2) { L.marker(d.place2.pos, { icon: L.divIcon({ className: 'xico', html: '📍', iconSize: [24, 24], iconAnchor: [12, 22] }) }).bindTooltip(esc(d.place2.name)).addTo(live); }
+    [d.place2, d.place3].forEach(function (pl) {
+      if (pl) { L.marker(pl.pos, { icon: L.divIcon({ className: 'xico', html: '📍', iconSize: [24, 24], iconAnchor: [12, 22] }) }).bindTooltip(esc(pl.name)).addTo(live); }
+    });
     if (d.accuracy > 0) { L.circle([d.lat, d.lng], { radius: d.accuracy, color: d.color, weight: 1, opacity: .7, fillOpacity: .15, interactive: false, pane: 'xtrack', renderer: trackRenderer }).addTo(live); }
     L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: '<div class="xpin" style="background:' + d.color + ';--c:' + d.color + '"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) })
       .bindTooltip(esc(d.name) + ' · ' + hm(d.time)).addTo(live);

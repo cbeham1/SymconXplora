@@ -111,6 +111,51 @@
             ]
         },
         {
+            "type": "ExpansionPanel",
+            "caption": "Third place",
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Optional: a third place such as work or school. With a location the variables \"At <name>\" and \"Distance to <name>\" are created."
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Place3Name",
+                    "caption": "Name (e.g. Work, School)",
+                    "width": "400px"
+                },
+                {
+                    "type": "SelectLocation",
+                    "name": "Place3Location",
+                    "caption": "Location of the third place",
+                    "width": "400px"
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "ValidationTextBox",
+                            "name": "Place3Address",
+                            "caption": "Address (street, town)",
+                            "width": "400px"
+                        },
+                        {
+                            "type": "Button",
+                            "caption": "Find",
+                            "onClick": "echo XPLW_FindLocation($id, 'Place3Location', $Place3Address);"
+                        }
+                    ]
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "Place3Radius",
+                    "caption": "Radius of the third place",
+                    "suffix": "m",
+                    "minimum": 0
+                }
+            ]
+        },
+        {
             "type": "CheckBox",
             "name": "ShowSchoolMode",
             "caption": "Read school mode times from the Xplora app (variables \"School mode active\" and \"School mode times\")"

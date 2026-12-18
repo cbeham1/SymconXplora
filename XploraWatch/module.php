@@ -48,6 +48,10 @@ class XploraWatch extends IPSModule
         $this->RegisterPropertyString('Place2Name', '');
         $this->RegisterPropertyString('Place2Location', '{"latitude":0,"longitude":0}');
         $this->RegisterPropertyInteger('Place2Radius', 150);
+        $this->RegisterPropertyString('Place3Address', '');
+        $this->RegisterPropertyString('Place3Name', '');
+        $this->RegisterPropertyString('Place3Location', '{"latitude":0,"longitude":0}');
+        $this->RegisterPropertyInteger('Place3Radius', 150);
         $this->RegisterPropertyBoolean('ShowMap', true);
         $this->RegisterPropertyBoolean('ShowTile', true);
         $this->RegisterPropertyBoolean('InstanceTile', true);
@@ -113,6 +117,14 @@ class XploraWatch extends IPSModule
         if ($place2) {
             $this->SetNameIfChanged('AtPlace2', sprintf($this->Translate('At %s'), $place2Name));
             $this->SetNameIfChanged('DistancePlace2', sprintf($this->Translate('Distance to %s'), $place2Name));
+        }
+        $place3 = $this->GetPlace3() !== null;
+        $place3Name = $this->GetPlace3Name();
+        $this->MaintainVariable('AtPlace3', sprintf($this->Translate('At %s'), $place3Name), VARIABLETYPE_BOOLEAN, '~Presence', 4, $place3);
+        $this->MaintainVariable('DistancePlace3', sprintf($this->Translate('Distance to %s'), $place3Name), VARIABLETYPE_FLOAT, 'XPL.Kilometer', 4, $place3);
+        if ($place3) {
+            $this->SetNameIfChanged('AtPlace3', sprintf($this->Translate('At %s'), $place3Name));
+            $this->SetNameIfChanged('DistancePlace3', sprintf($this->Translate('Distance to %s'), $place3Name));
         }
         $this->MaintainVariable('InSafeZone', $this->Translate('In safe zone'), VARIABLETYPE_BOOLEAN, '', 5, true);
         $this->MaintainVariable('SafeZone', $this->Translate('Safe zone'), VARIABLETYPE_STRING, '', 6, true);
@@ -369,6 +381,15 @@ class XploraWatch extends IPSModule
             $this->SetValueIfChanged('DistancePlace2', round($distance2 / 1000, 2));
             $this->SetValueIfChanged('AtPlace2', $atPlace2);
         }
+        $place3 = $this->GetPlace3();
+        $distance3 = null;
+        $atPlace3 = null;
+        if ($place3 !== null) {
+            $distance3 = $this->Distance($place3[0], $place3[1], $latitude, $longitude);
+            $atPlace3 = $distance3 <= $this->ReadPropertyInteger('Place3Radius') + min($accuracy, self::MAX_ACCURACY_BONUS);
+            $this->SetValueIfChanged('DistancePlace3', round($distance3 / 1000, 2));
+            $this->SetValueIfChanged('AtPlace3', $atPlace3);
+        }
         if ($this->ReadPropertyBoolean('ShowMap')) {
             $this->SetValueIfChanged('Map', $this->MapHTML($latitude, $longitude, $accuracy, $home));
         }
@@ -382,6 +403,8 @@ class XploraWatch extends IPSModule
             'distance'  => $distance,
             'atPlace2'  => $atPlace2,
             'distance2' => $distance2,
+            'atPlace3'  => $atPlace3,
+            'distance3' => $distance3,
             'zone'      => (bool) ($location['isInSafeZone'] ?? false) ? (string) ($location['safeZoneLabel'] ?? '') : '',
             'time'      => $time,
             'type'      => (string) ($location['locateType'] ?? ''),
@@ -394,7 +417,7 @@ class XploraWatch extends IPSModule
         // Name of the town/village instead of "On the way" (only needed for the tiles and only when away)
         $overview = $this->ParentOverviewActive();
         if (($this->ReadPropertyBoolean('ShowTile') || $this->ReadPropertyBoolean('ShowMiniTile') || $this->ReadPropertyBoolean('InstanceTile') || $overview)
-            && $this->ReadPropertyBoolean('ShowPlaceName') && $atHome === false && $atPlace2 !== true) {
+            && $this->ReadPropertyBoolean('ShowPlaceName') && $atHome === false && $atPlace2 !== true && $atPlace3 !== true) {
             $tileData['place'] = $this->NearestPlace($latitude, $longitude, trim((string) ($location['city'] ?? '')));
         }
         if ($this->ReadPropertyBoolean('ShowTile')) {
@@ -444,6 +467,8 @@ class XploraWatch extends IPSModule
                 $where = $this->Translate('at home');
             } elseif ($value('AtPlace2') === true) {
                 $where = sprintf($this->Translate('at %s'), $this->GetPlace2Name());
+            } elseif ($value('AtPlace3') === true) {
+                $where = sprintf($this->Translate('at %s'), $this->GetPlace3Name());
             } else {
                 $address = trim((string) $value('Address'));
                 $where = $this->Translate('on the way') . ($address !== '' ? ', ' . $address : '');
@@ -527,12 +552,12 @@ class XploraWatch extends IPSModule
 
     /**
      * Button "Find": looks up an address (OpenStreetMap Nominatim) and writes the coordinates into the
-     * location field $Field of the configuration form (HomeLocation or Place2Location).
+     * location field $Field of the configuration form (HomeLocation, Place2Location or Place3Location).
      * The value is saved with "Apply changes". Returns a message for the user.
      */
     public function FindLocation(string $Field, string $Address): string
     {
-        if (!in_array($Field, ['HomeLocation', 'Place2Location'], true)) {
+        if (!in_array($Field, ['HomeLocation', 'Place2Location', 'Place3Location'], true)) {
             return $this->Translate('Unknown location field');
         }
         $Address = trim($Address);
@@ -617,6 +642,11 @@ class XploraWatch extends IPSModule
                 'pos'    => $this->GetPlace2(),
                 'radius' => $this->ReadPropertyInteger('Place2Radius'),
                 'name'   => $this->GetPlace2Name(),
+            ],
+            'place3' => $this->GetPlace3() === null ? null : [
+                'pos'    => $this->GetPlace3(),
+                'radius' => $this->ReadPropertyInteger('Place3Radius'),
+                'name'   => $this->GetPlace3Name(),
             ],
             'days'   => $days,
             'theme'  => $this->ReadPropertyInteger('TileTheme'),
@@ -868,6 +898,19 @@ class XploraWatch extends IPSModule
         return $name !== '' ? $name : $this->Translate('Second place');
     }
 
+    /** Third place (e.g. work, school) or null if not set. */
+    private function GetPlace3(): ?array
+    {
+        return $this->ParseLocation($this->ReadPropertyString('Place3Location'));
+    }
+
+    /** Name of the third place, "Third place" if no name is set. */
+    private function GetPlace3Name(): string
+    {
+        $name = trim($this->ReadPropertyString('Place3Name'));
+        return $name !== '' ? $name : $this->Translate('Third place');
+    }
+
     /** SelectLocation JSON → [latitude, longitude] or null if empty / 0,0. */
     private function ParseLocation(string $json): ?array
     {
@@ -994,11 +1037,17 @@ class XploraWatch extends IPSModule
         return $name;
     }
 
-    /** Status text and color: second place (purple), at home (green), on the way (orange), located without home (blue). */
+    /**
+     * Status text and color: second place (purple), third place (turquoise), at home (green), on the way (orange),
+     * located without home (blue).
+     */
     private function StatusInfo(array $d): array
     {
         if ($d['atPlace2'] === true && $d['atHome'] !== true) {
             return [$this->GetPlace2Name(), '#9b6bdf'];
+        }
+        if (($d['atPlace3'] ?? null) === true && $d['atHome'] !== true) {
+            return [$this->GetPlace3Name(), '#1abc9c'];
         }
         if ($d['atHome'] === false && ($d['place'] ?? '') !== '') {
             return [$d['place'], '#f5a623'];
@@ -1264,6 +1313,9 @@ class XploraWatch extends IPSModule
         if (($d['distance2'] ?? null) !== null) {
             $values[] = ['pin', sprintf($this->Translate('Distance to %s'), $this->GetPlace2Name()), $d['atPlace2'] ? sprintf($this->Translate('At %s'), $this->GetPlace2Name()) : $km((float) $d['distance2'])];
         }
+        if (($d['distance3'] ?? null) !== null) {
+            $values[] = ['pin', sprintf($this->Translate('Distance to %s'), $this->GetPlace3Name()), $d['atPlace3'] ? sprintf($this->Translate('At %s'), $this->GetPlace3Name()) : $km((float) $d['distance3'])];
+        }
         $values[] = ['clock', $this->Translate('Location time'), $d['time'] > 0 ? (date('Ymd', $d['time']) === date('Ymd') ? date('H:i', $d['time']) : date('d.m. H:i', $d['time'])) : '–', 'age'];
         $school = $this->SchoolModeBox();
         if ($school !== null) {
@@ -1294,6 +1346,7 @@ class XploraWatch extends IPSModule
             'home'     => $this->GetHome(),
             'radius'   => $this->ReadPropertyInteger('HomeRadius'),
             'place2'   => $this->GetPlace2() === null ? null : ['pos' => $this->GetPlace2(), 'name' => $this->GetPlace2Name()],
+            'place3'   => $this->GetPlace3() === null ? null : ['pos' => $this->GetPlace3(), 'name' => $this->GetPlace3Name()],
             // Locations of the last 36 hours: track of today, "away since" and statistics of today (computed in the tile)
             'points'   => $this->ReadPropertyBoolean('ShowHistory') ? $this->RecentPoints(36 * 3600) : [],
             'history'  => $this->ReadPropertyBoolean('ShowHistory') ? $this->HookPath() . '?t=' . $this->ReadAttributeString('HookToken') : null,
