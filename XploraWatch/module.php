@@ -1109,7 +1109,7 @@ class XploraWatch extends IPSModule
             . '.ci{color:var(--sub);font-size:clamp(9px,min(10.5cqw,25cqh),18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . '.cr{flex:none;width:clamp(36px,26cqw,72px);height:6px;border-radius:3px;background:var(--track);overflow:hidden}'
             . '.cr span{display:block;height:100%;border-radius:3px}'
-            . '@container (max-height: 50px){.cw{gap:1px}.cr{height:4px}}'
+            . '@container (max-height: 50px){.cw{gap:0}.cs{font-size:54cqh}.cb{font-size:46cqh}.ci{font-size:32cqh}.cr{height:4px}}'
             . $vars
             . '</style>'
             . '<div class="cw">'
