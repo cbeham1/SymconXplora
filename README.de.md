@@ -93,9 +93,12 @@ Adresse), Knopf **„Ortung anfordern“** und – mit „Verlauf aufzeichnen“
 Die Kachel passt sich der Größe an: auf großen Kacheln steht die Tagesroute als Feld neben den Infos, sonst als Bild-in-Bild;
 ⤢ öffnet den Verlauf in der ganzen Kachel, „← Zurück zur Liveansicht“ führt zurück.
 
-Instanz-Kachel (Karten, Ort und Name für die Doku verpixelt):
+Auf ausreichend großen Kacheln zeigt sie außerdem (ab 1.35) den **Tagesbalken** (zu Hause / unterwegs), die **Akku-Analyse** (Verlauf 24 h,
+Verbrauch pro Stunde, Restlaufzeit) und den **Wochenplan** des Schulmodus.
 
-![Instanz-Kachel](docs/instanzkachel.png)
+Instanz-Kachel (Beispieldaten):
+
+![Instanz-Kachel](docs/instanzkachel-demo.jpg)
 
 Alternativ die Variable **Statuskachel** (bzw. **Mini-Kachel** oder **Karte**) in die Kachel-Visualisierung ziehen und die
 Kachelgröße im Bearbeiten-Modus anpassen.

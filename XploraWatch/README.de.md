@@ -89,7 +89,7 @@ Drosselung führen (siehe Xplora Cloud).
 
 ### 6. Kacheln und Verlauf
 
-![Instanz-Kachel (verpixelt)](../docs/instanzkachel.png)
+![Instanz-Kachel (Beispieldaten)](../docs/instanzkachel-demo.jpg)
 
 * **Instanz-Kachel:** Statt der Variable die Instanz „Xplora `<Name>`“ selbst in die Kachel-Visualisierung ziehen – Karte über die ganze Kachel,
   mehr Werte als die Statuskachel und Knopf „Ortung anfordern“; aktualisiert sich ohne Neuladen.
@@ -97,6 +97,11 @@ Drosselung führen (siehe Xplora Cloud).
   Mit „Verlauf aufzeichnen“ zeigt die Kachel die **Tagesroute** – auf großen Kacheln als Feld neben den Infos mit Datum und
   Wiedergabe, sonst rechts unten als Bild-in-Bild. ⤢ bzw. ein Klick öffnet den Verlauf (Datum, Wiedergabe, Statistik) in der
   ganzen Kachel, „← Zurück zur Liveansicht“ führt zurück.
+  Auf ausreichend großen Kacheln zusätzlich (ab 1.35):
+  * **Tagesbalken** in der Status-Karte: heute zu Hause (grün) bzw. unterwegs (orange), ein Abschnitt je Zustand
+  * **Akku-Analyse** neben dem Akku-Ring: Verlauf der letzten 24 h (Ladezeiten grün hinterlegt), Verbrauch bzw. Laden in % pro Stunde und
+    Restlaufzeit bzw. Zeit bis voll – erscheint, sobald genug Werte vorliegen
+  * **Wochenplan** in der Schulmodus-Karte: Zeiten Montag bis Sonntag, der heutige Tag ist hervorgehoben
 
   ![Statuskachel (verpixelt)](../docs/statuskachel.png)
 

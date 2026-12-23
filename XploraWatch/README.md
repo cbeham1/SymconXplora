@@ -87,7 +87,14 @@ map/satellite, center, track of today), information, button "Request location" a
 **day route** (on big tiles a panel next to the information with date and replay, otherwise a picture-in-picture; ⤢ opens
 the history in the whole tile, "← Back to live view" goes back). Updates without reloading.
 
-![Instance tile (pixelated)](../docs/instanzkachel.png)
+On sufficiently large tiles additionally (from 1.35):
+
+* **Day bar** in the status card: today at home (green) or on the way (orange), one run per state
+* **Battery analysis** next to the battery ring: curve of the last 24 h (charging times with green background), consumption or charging in %
+  per hour and remaining time or time until full – appears as soon as there are enough values
+* **Week plan** in the school mode card: times Monday to Sunday, today is highlighted
+
+![Instance tile (example data)](../docs/instanzkachel-demo.jpg)
 
 ![Status tile (pixelated)](../docs/statuskachel.png)
 

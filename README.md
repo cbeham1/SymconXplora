@@ -93,9 +93,12 @@ address), button **"Request location"** and – with "Record location history" �
 The tile adapts to its size: on big tiles the day route is a panel next to the information, otherwise a picture-in-picture;
 ⤢ opens the history in the whole tile, "← Back to live view" goes back.
 
-Instance tile (maps, place and name pixelated for the documentation):
+On sufficiently large tiles it also shows (from 1.35) the **day bar** (at home / on the way), the **battery analysis** (curve 24 h,
+consumption per hour, remaining time) and the **week plan** of the school mode.
 
-![Instance tile](docs/instanzkachel.png)
+Instance tile (example data):
+
+![Instance tile](docs/instanzkachel-demo.jpg)
 
 Alternatively drag the variable **Status tile** (or **Mini tile** or **Map**) into the tile visualization and adjust the tile size
 in edit mode.
