@@ -1061,8 +1061,8 @@ class XploraWatch extends IPSModule
     }
 
     /**
-     * Mini tile for a small tile of the tile visualization: status (colored) and battery in the first line,
-     * distance from home and age of the location plus a battery bar in the second line.
+     * Mini tile for a small tile of the tile visualization: status or place (colored, up to two lines, the font
+     * shrinks until long names fit), distance from home and age of the location, battery ring on the right.
      * The age ("15 min") is refreshed in the browser every 30 seconds.
      */
     private function MiniTileHTML(array $d): string
@@ -1077,12 +1077,15 @@ class XploraWatch extends IPSModule
                 : number_format($d['distance'] / 1000, 0, '', '') . ' km';
         }
 
-        $battery = '';
-        $bar = '';
+        $ring = '';
         if ($d['battery'] !== null) {
-            $bc = $d['battery'] <= 20 ? '#e74c3c' : ($d['battery'] <= 40 ? '#f5a623' : '#2ecc71');
-            $battery = '<b class="cb" style="color:' . $bc . '">' . ($d['charging'] ? '⚡' : '') . $d['battery'] . ' %</b>';
-            $bar = '<span class="cr"><span style="width:' . $d['battery'] . '%;background:' . $bc . '"></span></span>';
+            $level = max(0, min(100, (int) $d['battery']));
+            $bc = $level <= 20 ? '#e74c3c' : ($level <= 40 ? '#f5a623' : '#2ecc71');
+            $ring = '<svg class="cb" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--track)" stroke-width="4"/>'
+                . ($level > 0 ? '<circle cx="22" cy="22" r="19" fill="none" stroke="' . $bc . '" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="' . $level . ' 100" transform="rotate(-90 22 22)"/>' : '')
+                . '<text x="22" y="19" font-size="' . ($level === 100 ? '13' : '16') . '">' . $level . '</text>'
+                . ($d['charging'] ? '<path d="M23 28l-4.5 5.5h3l-1 4 4.5-5.5h-3z" fill="' . $bc . '"/>' : '<text x="22" y="32" class="cp">%</text>')
+                . '</svg>';
         }
 
         $texts = json_encode([
@@ -1102,27 +1105,30 @@ class XploraWatch extends IPSModule
 
         return '<style>'
             . 'html,body{margin:0;height:100%;background:transparent;font-family:"Segoe UI",Arial,sans-serif;overflow:hidden}'
-            . '.cw{height:100%;box-sizing:border-box;container-type:size;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:var(--fg);padding:0 2px 2px}'
-            . '.cl{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}'
-            . '.cs{font-weight:bold;font-size:clamp(12px,min(17cqw,40cqh),32px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-            . '.cb{font-size:clamp(11px,min(14cqw,34cqh),28px);line-height:1.1;white-space:nowrap;flex:none}'
-            . '.ci{color:var(--sub);font-size:clamp(9px,min(10.5cqw,25cqh),18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-            . '.cr{flex:none;width:clamp(36px,26cqw,72px);height:6px;border-radius:3px;background:var(--track);overflow:hidden}'
-            . '.cr span{display:block;height:100%;border-radius:3px}'
-            . '@container (max-height: 50px){.cw{gap:0}.cs{font-size:54cqh}.cb{font-size:46cqh}.ci{font-size:32cqh}.cr{height:4px}}'
+            . '.cw{height:100%;box-sizing:border-box;container-type:size;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg);padding:0 2px 2px}'
+            . '.cl{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px}'
+            . '.cs{font-weight:600;font-size:clamp(10px,min(12cqw,34cqh),26px);line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;flex:none}'
+            . '.ci{color:var(--sub);font-size:clamp(10px,min(8cqw,23cqh),16px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}'
+            . '.cb{flex:none;height:min(100cqh,34cqw,96px);aspect-ratio:1}'
+            . '.cb text{fill:var(--fg);font-weight:700;text-anchor:middle;dominant-baseline:central}'
+            . '.cb .cp{fill:var(--sub);font-size:9px;font-weight:600}'
+            . '@container (max-height: 34px){.cl{gap:0}.cs{-webkit-line-clamp:1}}'
             . $vars
             . '</style>'
             . '<div class="cw">'
-            . '<div class="cl"><span class="cs" style="color:' . $color . '">' . $e($status) . '</span>' . $battery . '</div>'
-            . '<div class="cl"><span class="ci" id="ci" data-info="' . $e($info) . '" data-ts="' . (int) $d['time'] . '">'
-            . $e(trim($info . ($info !== '' ? ' · ' : '') . $this->Age($d['time']))) . '</span>' . $bar . '</div>'
+            . '<div class="cl"><span class="cs" id="cs" style="color:' . $color . '" title="' . $e($status) . '">' . $e($status) . '</span>'
+            . '<span class="ci" id="ci" data-info="' . $e($info) . '" data-ts="' . (int) $d['time'] . '">'
+            . $e(trim($info . ($info !== '' ? ' · ' : '') . $this->Age($d['time']))) . '</span></div>' . $ring
             . '</div>'
             . ($theme === 0 ? $this->ThemeScript('cw') : '')
             . '<script>(function(){var T=' . $texts . ',el=document.getElementById("ci");'
             . 'function age(t){var s=Math.floor(Date.now()/1000)-t;if(t<=0)return"";if(s<60)return T.now;if(s<3600)return T.min.replace("%d",Math.floor(s/60));'
             . 'if(s<86400)return T.h.replace("%d",Math.floor(s/3600));return T.d.replace("%d",Math.floor(s/86400));}'
             . 'function upd(){var i=el.getAttribute("data-info"),a=age(+el.getAttribute("data-ts"));el.textContent=i&&a?i+" · "+a:(i||a);}'
-            . 'upd();setInterval(upd,30000);})();</script>';
+            // Shrink the place name until no word is broken and everything fits into the tile
+            . 'var n=document.getElementById("cs"),b=n.parentNode;function fit(){n.style.fontSize="";n.style.overflowWrap="normal";var f=parseFloat(getComputedStyle(n).fontSize);'
+            . 'while(f>8&&(n.scrollWidth>n.clientWidth||n.scrollHeight>n.clientHeight+1||b.scrollHeight>b.clientHeight+1)){f-=.5;n.style.fontSize=f+"px";}n.style.overflowWrap="";}'
+            . 'upd();fit();window.addEventListener("resize",fit);setInterval(upd,30000);})();</script>';
     }
 
     /** Age of a location as short text for the mini tile, e.g. "15 min". */
